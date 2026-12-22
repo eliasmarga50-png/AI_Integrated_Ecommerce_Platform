@@ -1,0 +1,19 @@
+"""Tests for MongoDB indexes and unique constraints."""
+
+import mongomock
+from django.test import SimpleTestCase
+
+from apps.mongodb.conventions import Collections
+from apps.mongodb.indexes import IndexManager
+
+
+class MongoIndexTests(SimpleTestCase):
+    def setUp(self) -> None:
+        self.db = mongomock.MongoClient()["test_indexes_db"]
+        self.manager = IndexManager()
+
+    def test_ensure_all_indexes_creates_base_indexes(self):
+        created = self.manager.ensure_all_indexes(self.db)
+        self.assertIn(Collections.SELLERS, created)
+        self.assertIn("idx_sellers_user_id", created[Collections.SELLERS])
+        self.assertIn("idx_notifications_user_unread", created[Collections.NOTIFICATIONS])
