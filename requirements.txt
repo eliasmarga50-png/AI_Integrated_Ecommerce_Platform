@@ -36,3 +36,8 @@ psycopg2-binary>=2.9
 
 # Django development utilities
 django-extensions>=4.1
+
+# MongoDB integration (Django 6.1 compatible PyMongo driver + test mock)
+pymongo>=4.10
+dnspython>=2.7
+mongomock>=4.2
