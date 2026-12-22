@@ -1,0 +1,20 @@
+"""Tests for identity, role, seller, and shop MongoDB schemas."""
+
+from django.test import SimpleTestCase
+from apps.mongodb.schemas.users import UserDocument
+
+
+class IdentitySchemaTests(SimpleTestCase):
+    def test_user_document_serialization(self):
+        doc = UserDocument(
+            legacy_id=1,
+            username="abebe",
+            email="abebe@example.com",
+            password_hash="pbkdf2_sha256$...",
+            role="customer",
+        )
+        payload = doc.to_dict()
+        self.assertEqual(payload["username"], "abebe")
+        self.assertEqual(payload["email"], "abebe@example.com")
+        self.assertEqual(payload["role"], "customer")
+        self.assertEqual(payload["schema_version"], 1)
