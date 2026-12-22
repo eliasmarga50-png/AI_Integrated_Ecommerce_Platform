@@ -3,6 +3,7 @@
 from django.test import SimpleTestCase
 from apps.mongodb.schemas.categories import CategoryDocument
 from apps.mongodb.schemas.products import ProductDocument
+from apps.mongodb.schemas.variations import ProductVariationDocument
 
 
 class CatalogSchemaTests(SimpleTestCase):
@@ -32,3 +33,15 @@ class CatalogSchemaTests(SimpleTestCase):
         payload = doc.to_dict()
         self.assertEqual(payload["slug"], "coffee-and-tea")
         self.assertIsNone(payload["parent_id"])
+
+    def test_product_variation_serialization(self):
+        doc = ProductVariationDocument(
+            product_id="prod-1",
+            sku="COFFEE-500G-DARK",
+            attributes={"weight": "500g", "roast": "dark"},
+            price_override="500.00",
+            stock=12,
+        )
+        payload = doc.to_dict()
+        self.assertEqual(payload["sku"], "COFFEE-500G-DARK")
+        self.assertEqual(payload["attributes"]["roast"], "dark")
