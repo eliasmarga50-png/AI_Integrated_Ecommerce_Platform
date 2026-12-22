@@ -39,3 +39,10 @@ class MongoIndexTests(SimpleTestCase):
         self.assertIn("uniq_orders_number", created[Collections.ORDERS])
         self.assertIn("idx_orders_user_history", created[Collections.ORDERS])
         self.assertIn("idx_orders_seller_history", created[Collections.ORDERS])
+
+    def test_payment_reference_indexes_created(self):
+        created = self.manager.ensure_all_indexes(self.db)
+        self.assertIn("uniq_payments_tx_ref", created[Collections.PAYMENTS])
+        self.assertIn("uniq_payments_order_id", created[Collections.PAYMENTS])
+        self.assertIn("uniq_payments_idempotency", created[Collections.PAYMENTS])
+        self.assertIn("uniq_txref_idempotency", created[Collections.TRANSACTION_REFERENCES])

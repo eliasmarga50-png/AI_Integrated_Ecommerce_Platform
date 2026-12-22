@@ -55,6 +55,15 @@ ORDER_HISTORY_INDEXES: tuple[IndexSpec, ...] = (
     IndexSpec(Collections.ORDERS, [("seller_groups.shop_id", ASCENDING), ("created_at", DESCENDING)], "idx_orders_seller_history"),
 )
 
+PAYMENT_REFERENCE_INDEXES: tuple[IndexSpec, ...] = (
+    IndexSpec(Collections.PAYMENTS, [("transaction_reference", ASCENDING)], "uniq_payments_tx_ref", unique=True, sparse=True),
+    IndexSpec(Collections.PAYMENTS, [("order_id", ASCENDING)], "uniq_payments_order_id", unique=True),
+    IndexSpec(Collections.PAYMENTS, [("gateway_reference", ASCENDING)], "idx_payments_gateway_ref", sparse=True),
+    IndexSpec(Collections.PAYMENTS, [("idempotency_key", ASCENDING)], "uniq_payments_idempotency", unique=True, sparse=True),
+    IndexSpec(Collections.TRANSACTION_REFERENCES, [("transaction_reference", ASCENDING), ("event_type", ASCENDING)], "idx_txref_ref_event"),
+    IndexSpec(Collections.TRANSACTION_REFERENCES, [("idempotency_key", ASCENDING)], "uniq_txref_idempotency", unique=True, sparse=True),
+)
+
 
 class IndexManager:
     """Applies declarative indexes idempotently to a MongoDB database."""
@@ -70,6 +79,7 @@ class IndexManager:
             + UNIQUE_IDENTITY_INDEXES
             + PRODUCT_DISCOVERY_INDEXES
             + ORDER_HISTORY_INDEXES
+            + PAYMENT_REFERENCE_INDEXES
         )
 
     def ensure_all_indexes(self, db: Any) -> dict[str, list[str]]:
