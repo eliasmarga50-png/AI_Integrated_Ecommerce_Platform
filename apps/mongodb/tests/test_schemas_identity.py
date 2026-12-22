@@ -3,6 +3,7 @@
 from django.test import SimpleTestCase
 from apps.mongodb.schemas.roles import DEFAULT_ROLE_PERMISSIONS, RolePermissionDocument
 from apps.mongodb.schemas.sellers import SellerProfileDocument
+from apps.mongodb.schemas.shops import ShopDocument
 from apps.mongodb.schemas.users import UserDocument
 
 
@@ -40,3 +41,14 @@ class IdentitySchemaTests(SimpleTestCase):
         payload = doc.to_dict()
         self.assertEqual(payload["business_name"], "Jimma Coffee Co.")
         self.assertEqual(payload["verification_status"], "pending")
+
+    def test_shop_document_serialization(self):
+        doc = ShopDocument(
+            legacy_id=10,
+            owner_id="user-1",
+            name="Ginjo Tech",
+            slug="ginjo-tech",
+        )
+        payload = doc.to_dict()
+        self.assertEqual(payload["slug"], "ginjo-tech")
+        self.assertTrue(payload["is_active"])
