@@ -1,6 +1,7 @@
 """Tests for review, wishlist, notification, and audit MongoDB schemas."""
 
 from django.test import SimpleTestCase
+from apps.mongodb.schemas.notifications import NotificationDocument
 from apps.mongodb.schemas.reviews import ReviewDocument
 from apps.mongodb.schemas.wishlists import WishlistDocument
 
@@ -26,3 +27,15 @@ class EngagementSchemaTests(SimpleTestCase):
         payload = wl.to_dict()
         self.assertEqual(payload["name"], "Default")
         self.assertEqual(len(payload["items"]), 1)
+
+    def test_notification_document_serialization(self):
+        notif = NotificationDocument(
+            user_id="user-1",
+            channel="in_app",
+            category="order",
+            title="Order Confirmed",
+            message="Order ORD-1001 is confirmed.",
+        )
+        payload = notif.to_dict()
+        self.assertFalse(payload["is_read"])
+        self.assertEqual(payload["channel"], "in_app")
