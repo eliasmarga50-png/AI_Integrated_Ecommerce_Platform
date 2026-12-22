@@ -56,6 +56,15 @@ def resolve_database_name(config: MongoConfig, environment: Optional[str] = None
     return config.dev_db
 
 
+def validate_distinct_databases(config: MongoConfig) -> None:
+    """Ensure development, production, and test database names do not collide."""
+    names = {config.dev_db, config.prod_db, config.test_db}
+    if len(names) < 3:
+        raise MongoConfigurationError(
+            "Development, production, and test MongoDB database names must be distinct."
+        )
+
+
 class MongoConnectionManager:
     """Thread-safe MongoDB client manager supporting Atlas TLS and mongomock."""
 
