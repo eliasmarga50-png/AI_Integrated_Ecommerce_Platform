@@ -22,3 +22,17 @@ class PaymentDocument(BaseDocument):
     transaction_reference: str = ""
     gateway_reference: Optional[str] = None
     idempotency_key: str = ""
+
+
+@dataclass
+class TransactionReferenceDocument(BaseDocument):
+    """Represents an idempotent gateway transaction reference in `transaction_references`."""
+
+    payment_id: str = ""
+    order_id: str = ""
+    gateway: str = "chapa"
+    transaction_reference: str = ""
+    gateway_reference: Optional[str] = None
+    idempotency_key: str = ""
+    event_type: str = "initialize"  # initialize | verify | webhook | refund
+    status: str = "pending"

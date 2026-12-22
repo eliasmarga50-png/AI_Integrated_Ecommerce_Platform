@@ -3,7 +3,7 @@
 from django.test import SimpleTestCase
 from apps.mongodb.schemas.cart import CartDocument, CartItemDocument
 from apps.mongodb.schemas.orders import OrderDocument, OrderItemSnapshot
-from apps.mongodb.schemas.payments import PaymentDocument
+from apps.mongodb.schemas.payments import PaymentDocument, TransactionReferenceDocument
 
 
 class CommerceSchemaTests(SimpleTestCase):
@@ -60,3 +60,16 @@ class CommerceSchemaTests(SimpleTestCase):
         payload = payment.to_dict()
         self.assertEqual(payload["gateway"], "chapa")
         self.assertEqual(payload["transaction_reference"], "PAY-ABC123DEF456")
+
+    def test_transaction_reference_document_serialization(self):
+        ref = TransactionReferenceDocument(
+            payment_id="pay-1",
+            order_id="ord-1",
+            gateway="telebirr",
+            transaction_reference="PAY-XYZ789",
+            idempotency_key="idem-xyz",
+            event_type="webhook",
+        )
+        payload = ref.to_dict()
+        self.assertEqual(payload["event_type"], "webhook")
+        self.assertEqual(payload["idempotency_key"], "idem-xyz")
