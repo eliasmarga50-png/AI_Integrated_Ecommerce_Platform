@@ -3,6 +3,7 @@
 from django.test import SimpleTestCase
 from apps.mongodb.schemas.cart import CartDocument, CartItemDocument
 from apps.mongodb.schemas.orders import OrderDocument, OrderItemSnapshot
+from apps.mongodb.schemas.payments import PaymentDocument
 
 
 class CommerceSchemaTests(SimpleTestCase):
@@ -46,3 +47,16 @@ class CommerceSchemaTests(SimpleTestCase):
         payload = snap.to_dict()
         self.assertEqual(payload["subtotal"], "500.00")
         self.assertEqual(payload["product_name"], "Yirgacheffe 1kg")
+
+    def test_payment_document_serialization(self):
+        payment = PaymentDocument(
+            user_id="user-1",
+            order_id="ord-1",
+            amount="500.00",
+            gateway="chapa",
+            transaction_reference="PAY-ABC123DEF456",
+            idempotency_key="idem-1",
+        )
+        payload = payment.to_dict()
+        self.assertEqual(payload["gateway"], "chapa")
+        self.assertEqual(payload["transaction_reference"], "PAY-ABC123DEF456")
