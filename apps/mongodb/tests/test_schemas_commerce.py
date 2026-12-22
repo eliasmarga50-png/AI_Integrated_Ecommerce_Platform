@@ -2,7 +2,7 @@
 
 from django.test import SimpleTestCase
 from apps.mongodb.schemas.cart import CartDocument, CartItemDocument
-from apps.mongodb.schemas.orders import OrderDocument
+from apps.mongodb.schemas.orders import OrderDocument, OrderItemSnapshot
 
 
 class CommerceSchemaTests(SimpleTestCase):
@@ -34,3 +34,15 @@ class CommerceSchemaTests(SimpleTestCase):
         payload = order.to_dict()
         self.assertEqual(payload["order_number"], "ORD-20261222-0001")
         self.assertEqual(payload["status"], "pending")
+
+    def test_order_item_snapshot_calculates_immutable_subtotal(self):
+        snap = OrderItemSnapshot(
+            product_id="prod-1",
+            shop_id="shop-1",
+            product_name="Yirgacheffe 1kg",
+            unit_price="250.00",
+            quantity=2,
+        )
+        payload = snap.to_dict()
+        self.assertEqual(payload["subtotal"], "500.00")
+        self.assertEqual(payload["product_name"], "Yirgacheffe 1kg")
