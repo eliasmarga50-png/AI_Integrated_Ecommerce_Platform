@@ -1,6 +1,7 @@
 """Tests for identity, role, seller, and shop MongoDB schemas."""
 
 from django.test import SimpleTestCase
+from apps.mongodb.schemas.roles import DEFAULT_ROLE_PERMISSIONS, RolePermissionDocument
 from apps.mongodb.schemas.users import UserDocument
 
 
@@ -18,3 +19,13 @@ class IdentitySchemaTests(SimpleTestCase):
         self.assertEqual(payload["email"], "abebe@example.com")
         self.assertEqual(payload["role"], "customer")
         self.assertEqual(payload["schema_version"], 1)
+
+    def test_role_permission_structure(self):
+        doc = RolePermissionDocument(
+            role_name="seller",
+            description="Verified vendor role",
+            permissions=DEFAULT_ROLE_PERMISSIONS["seller"],
+        )
+        payload = doc.to_dict()
+        self.assertEqual(payload["role_name"], "seller")
+        self.assertIn("products:manage_own", payload["permissions"])
