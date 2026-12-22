@@ -27,3 +27,9 @@ class MongoIndexTests(SimpleTestCase):
         self.db[Collections.REVIEWS].insert_one({"user_id": "u1", "product_id": "p1", "rating": 5})
         with self.assertRaises(DuplicateKeyError):
             self.db[Collections.REVIEWS].insert_one({"user_id": "u1", "product_id": "p1", "rating": 4})
+
+    def test_product_discovery_indexes_created(self):
+        created = self.manager.ensure_all_indexes(self.db)
+        self.assertIn("idx_products_cat_avail_created", created[Collections.PRODUCTS])
+        self.assertIn("idx_products_text_search", created[Collections.PRODUCTS])
+        self.assertIn("uniq_variations_sku", created[Collections.PRODUCT_VARIATIONS])
