@@ -1,0 +1,92 @@
+# Phase 1: Project Audit, Architecture Assessment & Implementation State
+
+**Project:** AI-Integrated E-Commerce Platform  
+**Current Phase:** Phase 1 — Project Audit and Architecture Redesign (Completed)  
+**Next Phase:** Phase 2 — MongoDB Migration and Data Architecture (Awaiting Approval)  
+**Git Branch:** `main` (Baseline HEAD before Phase 1: `467be9b`)
+
+---
+
+## 1. Persistent Project Context
+
+- **Product Vision:** Multi-vendor AI-assisted e-commerce marketplace inspired by Amazon (discovery, cart, checkout, personalization), Alibaba (multi-vendor storefronts, catalogs), and Shopify (seller administration, inventory, analytics), with an original marketplace identity.
+- **Target Architecture:**
+  - **Frontend:** Next.js + React + TypeScript (strict) + Tailwind CSS + shadcn/ui (to be introduced in Phase 3; existing Django templates preserved until feature parity).
+  - **Backend:** Python + Django + Django REST Framework (modular monolith).
+  - **Database:** SQLite (current) → MongoDB Atlas (Phase 2, subject to compatibility verification below).
+  - **Supporting Infra:** Redis, Celery, Cloudinary/S3, Docker, GitHub Actions.
+  - **AI:** Google Gemini (`google-genai`), grounded RAG, semantic/hybrid search, visual search, seller copilot, admin analytics.
+  - **Payments:** Chapa & Telebirr (primary local gateways), plus existing Stripe & PayPal scaffolds.
+- **Database Migration Status:** Not started. `db.sqlite3` is not present in the working tree; Django migrations exist for `accounts` and `ai` (and other apps).
+- **Baseline Test Status:** **Blocked at startup** (`python manage.py check` and `python manage.py test` fail with `ModuleNotFoundError: No module named 'decouple'`; `requirements.txt` packages are not installed in the active Python 3.13 environment and no `.env` file exists).
+
+---
+
+## 2. Repository & Environment Audit
+
+### 2.1 Structure & Entry Points
+- `manage.py`: Points to `config.settings`.
+- `config/`: `settings.py`, `urls.py`, `wsgi.py`, `asgi.py`.
+- `apps/`: 9 Django apps — `accounts`, `products`, `shops`, `cart`, `orders`, `payments`, `reviews`, `ai`, `dashboard`.
+- `templates/`: Server-rendered Django HTML templates (`base.html`, `public/`, `includes/`, `dashboard/`, `accounts/`, `products/`, `shops/`, `cart/`, `orders/`, `payments/`, `reviews/`).
+- `static/`: Vanilla CSS (`variables.css`, `layout/`, `components/`, `pages/`) and vanilla JS (`app.js`, `alerts.js`, `validation.js`, `navbar.js`, `search.js`, `cart.js`, `checkout.js`, `dashboard.js`, `chatbot.js`).
+
+### 2.2 Dependencies (`requirements.txt` vs. Active Python 3.13)
+- `requirements.txt` specifies: `Django>=6.0,<6.1`, `google-genai>=1.0`, `python-decouple>=3.8`, `Pillow>=11.0`, `requests>=2.32`, `django-filter>=25.1`, `stripe>=12.0`, `paypal-server-sdk>=2.0`, `gunicorn>=23.0`, `psycopg2-binary>=2.9`, `django-extensions>=4.1`.
+- **Environment Mismatch:** Active Python (`3.13.15`) has `Django 6.1`, `djangorestframework 3.18.0`, `djangorestframework_simplejwt 5.5.1`, `django-cors-headers 4.9.0`, `celery 5.6.3`, `redis 8.1.0`, `django-redis 7.0.0`, `pytest 9.1.1`, `pytest-django 4.14.0`, `psycopg 3.3.4`, `python-dotenv 1.2.3`, but is **missing** `python-decouple`, `google-genai`, `Pillow`, `requests`, `django-filter`, `stripe`, `paypal-server-sdk`, `gunicorn`, `psycopg2-binary`, and `django-extensions`.
+- **No `.env` or `.env.example`** exists in the repo, and `config/settings.py` calls `config("SECRET_KEY")` with no default.
+
+---
+
+## 3. Application-by-Application Audit
+
+| App | Implemented Capabilities | Critical Bugs, Security & Architecture Gaps |
+| :--- | :--- | :--- |
+| **`accounts`** | Custom `User(AbstractUser)` with `role` (`CUSTOMER`, `SELLER`, `ADMIN`), `email` unique, `phone_number`, `profile_picture`, `is_verified`. Register, login, logout, profile, password change. | `profile_edit` bypasses forms/validators (`DataError` risk on `phone_number > 20`); `user_logout` allows GET (no `@require_POST`); `UserRegistrationForm` skips Django `validate_password`; `User.profile_picture` has no size/extension validation and no upload form; `signals.py` prints to stdout; `utils.py` trusts `X-Forwarded-For` blindly. |
+| **`shops`** | `Shop` model (`owner`, `name`, `slug`, `logo`, `is_active`), CRUD views scoped by `owner=request.user`, `ShopService` with `@transaction.atomic`. | **Any authenticated user** (including `CUSTOMER`) can create a shop (`is_seller` not checked); `shop_update`/`shop_deactivate` leak raw `Exception` messages; duplicate shop names raise `IntegrityError` on `slug`; `logo` has no size/extension limits and old logos are orphaned. |
+| **`products`** | `Category`, `Product`, `ProductImage` models; `ProductService`; `ProductFilter` (`django-filter`); `ProductListView` (`paginate_by=12`), detail, category, create/update/delete. | **Role/Permission conflict:** `ProductCreateView`/`UpdateView` require `is_staff`/`is_superuser`, blocking `SELLER` users while `form_valid` expects `is_seller()`. `ProductUpdateView` lacks object-level ownership check (IDOR). `ProductDeleteView.form_valid` double-deletes (`ProductService.delete_product` + `super().form_valid`). Image validators in `validators.py` are **unused**. Duplicate product slugs raise `IntegrityError`. `CategoryProductListView` has no pagination. `ProductService` omits `select_related("shop")`. |
+| **`cart`** | `Cart` (1:1 with `User`), `CartItem` (unique `(cart, product)`), `CartService` (`@transaction.atomic`), login-required POST mutations. | Views do not catch `ValueError` or `CartItem.DoesNotExist` (500 errors); `update_cart_item` skips `product.is_available`; `CartService` lacks `select_for_update()`; `Cart.total_items`/`total_price` cause extra queries. |
+| **`orders`** | `Order`, `OrderItem` (snapshots `product_name`, `unit_price`, `subtotal`), `CheckoutForm`, `OrderService.create_order_from_cart` with `Product.objects.select_for_update()`. | **Double-checkout race:** `cart_items` evaluated before locking, and `Cart`/`CartItem` are not locked. **Order number overflow:** `generate_order_number()` returns 23 chars (`ORD-YYYYMMDDHHMMSS-XXXX`) while `Order.order_number` has `max_length=20`. Uncaught `EmptyCartError`/`ProductUnavailableError`/`InsufficientStockError` in `checkout` view. `select_for_update()` does not order `product_ids` (deadlock risk). Single-vendor order model (no per-seller sub-orders/fulfillment groups). |
+| **`payments`** | `Payment` model (`transaction_reference`, `gateway_reference`, `status`), `PaymentService`, `BasePaymentGateway`, Chapa/PayPal/Stripe/Telebirr gateways, `PaymentWebhookHandler`. | **Webhook CSRF block:** `PaymentWebhookView` lacks `@csrf_exempt`. **Webhook format mismatch:** expects custom `X-Payment-Signature`/`X-Payment-Timestamp` JSON rather than native Chapa/Telebirr/Stripe/PayPal signatures. **Telebirr is a stub** (`sign_payload` raises `NotImplementedError`, `normalize_verification` hardcodes `verified: False`). **Stripe refund bug:** `normalize_verification` overwrites `gateway_reference` with `latest_charge` (`ch_...`), breaking `refund_payment` which expects `payment_intent` (`pi_...`). `initialize_payment` and `verify_payment` lack `select_for_update()`. Views don't catch `PaymentError`/`DuplicatePaymentError`. |
+| **`reviews`** | `Review` model (unique `(user, product)`, rating 1–5), `ReviewService` (`@transaction.atomic`, `select_for_update()` on update), owner-only edit/delete, strong test suite (53 tests). | No verified-purchase check; `create_review` view doesn't catch `ValidationError` on concurrent duplicate `IntegrityError`. |
+| **`ai`** | `GeminiProvider` (`google-genai`), `PromptLibrary`, `ChatbotEngine`, `SearchEngine`, `RecommendationEngine`, `SentimentEngine`, `AIAnalytics`, `AIChatSession`/`AIChatMessage`/`SearchQuery`/`RecommendationLog`. | **Runtime bugs:** `views.search` and `views.recommendations` return unserialized `Product` ORM objects (`TypeError` on non-empty results); `analytics.py` uses `Count("query")` without importing `Count` (`NameError`); `RecommendationLog.user` is non-nullable so `recommend(user=None)` causes `IntegrityError`. **Security:** `/ai/analytics/` has no admin/staff role check; no prompt-injection delimiters or input length caps; **no RAG/catalog grounding** in `ChatbotEngine` (LLM cannot see real products/orders). **DI bug:** `AIService.__init__` ignores `provider` arg. `semantic_search` and most `RecommendationEngine` methods are placeholders returning `[]`. |
+| **`dashboard`** | `CustomerRequiredMixin`, `SellerRequiredMixin`, `AdminRequiredMixin` (`403` for wrong role), `DashboardService`, role-scoped views. | `get_seller_dashboard` uses `.first()` (assumes max 1 shop per seller). Missing tests for `CustomerDashboardView`, `AdminDashboardView`, and their service methods. |
+
+---
+
+## 4. Frontend, Templates & Static Assets Audit
+
+- **Templates:** `base.html` omits component/page CSS (`cards.css`, `buttons.css`, `alerts.css`, `home.css`). `footer.html` has dead `href="#"` links for Privacy Policy and Terms of Service (even though `privacy.html` and `terms.html` exist). `dashboard/base_dashboard.html` has a dead `#` sidebar link and loads no JS.
+- **CSS:** `components/cards.css` and `pages/home.css` reference undefined CSS variables (`--color-surface`, `--primary-color`, etc.). `components/alerts.css` styles `.alert-danger` while `alerts.js` emits `.alert-error`. `.grid-3` and `.grid-4` remain 3/4 columns on mobile (`<768px`).
+- **JavaScript:**
+  - `chatbot.js` defines `getCSRFToken()` inside the `fetch` options object instead of on the `Chatbot` class (`TypeError` on submit), and no `.chatbot-form` exists in `home.html`/`base.html`.
+  - `search.js` builds `innerHTML` with unescaped `product.name` and `product.url` (**XSS risk**).
+  - `navbar.js` and `dashboard.js` query DOM classes and JSON endpoints that do not match the Django templates/views.
+  - `cart.js` uses `localStorage` with a stub `sync()` and hardcoded `taxRate: 0.15`, disconnected from Django's server-side `Cart`.
+
+---
+
+## 5. Architecture Assessment & Compatibility Evaluation
+
+### 5.1 MongoDB Compatibility with Django 6.x (Critical Phase 2 Finding)
+- The repository uses **Django 6.1 / `>=6.0,<6.1`** with relational ORM features (`ForeignKey`, `OneToOneField`, `select_for_update()`, `@transaction.atomic`, `UniqueConstraint`, `django.contrib.auth`, `django.contrib.admin`, `django-filter`).
+- **Constraint Check (Non-Negotiable #6 & #7):** Standard `djongo` does not support Django 6.x, and official `django-mongodb-backend` requires careful version/transaction verification—specifically, `select_for_update()` (used for inventory reservation and webhook replay protection) and multi-document ACID transactions behave fundamentally differently in MongoDB (requiring MongoDB Atlas replica sets and explicit session transactions, with no row-level `SELECT FOR UPDATE`).
+- **Recommended Phase 2 Strategy:** Before replacing SQLite/Django ORM models wholesale, Phase 2 must verify `pymongo` / `django-mongodb-backend` compatibility with Django 6.x, or adopt a **hybrid/clean repository pattern** (or PyMongo-backed domain repositories with atomic `find_one_and_update` conditional stock/idempotency updates) while preserving Django Auth/Admin or verifying MongoDB backend support for `accounts.User` and financial transactions.
+
+### 5.2 Frontend & Backend Boundaries (Phase 3+)
+- **Backend (DRF Modular Monolith):** Expose versioned REST APIs (`/api/v1/...`) with JWT/session auth, strict DRF serializers, role-based permissions (`IsCustomer`, `IsSeller`, `IsAdmin`), and OpenAPI schema. Keep existing Django template routes functional until Next.js achieves verified feature parity.
+- **Frontend (Next.js App Router + TypeScript Strict + Tailwind + shadcn/ui):** Server Components for SEO/catalog/storefronts; Client Components for cart, checkout, AI chat, and dashboards; typed API client with centralized error handling.
+
+---
+
+## 6. Dependency & Risk Plan
+
+1. **Environment & Baseline Tests (Immediate Prerequisite):** Align `requirements.txt` and active Python environment, add `.env.example`, and fix startup blockers before Phase 2 migration work.
+2. **Financial & Concurrency Integrity:** Fix `Order.order_number` length, cart-level locking on checkout, webhook `@csrf_exempt` + native provider signature verification, Stripe `gateway_reference` tracking, and Telebirr implementation.
+3. **Authorization & IDOR:** Align `products` permissions with `SELLER` role + shop ownership, restrict `shops` creation to sellers, and restrict `/ai/analytics/` to admins.
+4. **AI Grounding & Safety:** Fix `AIService` DI, `Count` import, product serialization, nullable `RecommendationLog.user`, and implement catalog-grounded RAG + prompt-injection defenses.
+
+---
+
+## 7. Next Action
+Await user approval to proceed to **Phase 2 — MongoDB Migration and Data Architecture**.
