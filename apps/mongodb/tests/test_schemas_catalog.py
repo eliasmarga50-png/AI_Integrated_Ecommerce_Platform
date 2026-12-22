@@ -1,6 +1,7 @@
 """Tests for catalog MongoDB schemas (products, categories, variations, media)."""
 
 from django.test import SimpleTestCase
+from apps.mongodb.schemas.categories import CategoryDocument
 from apps.mongodb.schemas.products import ProductDocument
 
 
@@ -20,3 +21,14 @@ class CatalogSchemaTests(SimpleTestCase):
         self.assertEqual(payload["slug"], "ethiopian-yirgacheffe")
         self.assertEqual(payload["price"], "450.00")
         self.assertEqual(payload["currency"], "ETB")
+
+    def test_category_document_serialization(self):
+        doc = CategoryDocument(
+            legacy_id=1,
+            name="Coffee & Tea",
+            slug="coffee-and-tea",
+            description="Local roasts",
+        )
+        payload = doc.to_dict()
+        self.assertEqual(payload["slug"], "coffee-and-tea")
+        self.assertIsNone(payload["parent_id"])
