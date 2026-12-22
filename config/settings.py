@@ -399,3 +399,34 @@ GEMINI_MODEL = config(
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+
+# ============================================================
+# MONGODB CONFIGURATION
+# ============================================================
+
+APP_ENV = config("APP_ENV", default="development")
+MONGODB_URI = config("MONGODB_URI", default="")
+MONGODB_DEV_DB = config("MONGODB_DEV_DB", default="ai_ecommerce_dev")
+MONGODB_PROD_DB = config("MONGODB_PROD_DB", default="ai_ecommerce_prod")
+MONGODB_TEST_DB = config("MONGODB_TEST_DB", default="ai_ecommerce_test")
+MONGODB_CONNECT_TIMEOUT_MS = config(
+    "MONGODB_CONNECT_TIMEOUT_MS",
+    default=5000,
+    cast=int,
+)
+MONGODB_SERVER_SELECTION_TIMEOUT_MS = config(
+    "MONGODB_SERVER_SELECTION_TIMEOUT_MS",
+    default=5000,
+    cast=int,
+)
+MONGODB_MAX_POOL_SIZE = config(
+    "MONGODB_MAX_POOL_SIZE",
+    default=50,
+    cast=int,
+)
+MONGODB_TLS_ENABLED = config(
+    "MONGODB_TLS_ENABLED",
+    default=True,
+    cast=bool,
+)
+
