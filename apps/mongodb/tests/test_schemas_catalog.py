@@ -2,6 +2,7 @@
 
 from django.test import SimpleTestCase
 from apps.mongodb.schemas.categories import CategoryDocument
+from apps.mongodb.schemas.media import ProductImageMetadata
 from apps.mongodb.schemas.products import ProductDocument
 from apps.mongodb.schemas.variations import ProductVariationDocument
 
@@ -45,3 +46,16 @@ class CatalogSchemaTests(SimpleTestCase):
         payload = doc.to_dict()
         self.assertEqual(payload["sku"], "COFFEE-500G-DARK")
         self.assertEqual(payload["attributes"]["roast"], "dark")
+
+    def test_product_image_metadata_serialization(self):
+        img = ProductImageMetadata(
+            url="https://cdn.example.com/coffee.webp",
+            storage_key="products/coffee.webp",
+            alt_text="Bag of Yirgacheffe coffee",
+            is_primary=True,
+            mime_type="image/webp",
+            size_bytes=45210,
+        )
+        payload = img.to_dict()
+        self.assertTrue(payload["is_primary"])
+        self.assertEqual(payload["mime_type"], "image/webp")
