@@ -1,6 +1,7 @@
 """Tests for review, wishlist, notification, and audit MongoDB schemas."""
 
 from django.test import SimpleTestCase
+from apps.mongodb.schemas.audit import AuditEventDocument
 from apps.mongodb.schemas.notifications import NotificationDocument
 from apps.mongodb.schemas.reviews import ReviewDocument
 from apps.mongodb.schemas.wishlists import WishlistDocument
@@ -39,3 +40,15 @@ class EngagementSchemaTests(SimpleTestCase):
         payload = notif.to_dict()
         self.assertFalse(payload["is_read"])
         self.assertEqual(payload["channel"], "in_app")
+
+    def test_audit_event_document_serialization(self):
+        event = AuditEventDocument(
+            actor_id="user-1",
+            actor_role="customer",
+            action="payment.completed",
+            resource_type="payment",
+            resource_id="pay-1",
+        )
+        payload = event.to_dict()
+        self.assertEqual(payload["action"], "payment.completed")
+        self.assertEqual(payload["outcome"], "success")
