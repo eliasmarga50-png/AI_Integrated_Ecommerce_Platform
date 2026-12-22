@@ -33,3 +33,9 @@ class MongoIndexTests(SimpleTestCase):
         self.assertIn("idx_products_cat_avail_created", created[Collections.PRODUCTS])
         self.assertIn("idx_products_text_search", created[Collections.PRODUCTS])
         self.assertIn("uniq_variations_sku", created[Collections.PRODUCT_VARIATIONS])
+
+    def test_order_history_indexes_created(self):
+        created = self.manager.ensure_all_indexes(self.db)
+        self.assertIn("uniq_orders_number", created[Collections.ORDERS])
+        self.assertIn("idx_orders_user_history", created[Collections.ORDERS])
+        self.assertIn("idx_orders_seller_history", created[Collections.ORDERS])

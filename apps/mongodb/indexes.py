@@ -48,6 +48,13 @@ PRODUCT_DISCOVERY_INDEXES: tuple[IndexSpec, ...] = (
     IndexSpec(Collections.PRODUCT_VARIATIONS, [("sku", ASCENDING)], "uniq_variations_sku", unique=True),
 )
 
+ORDER_HISTORY_INDEXES: tuple[IndexSpec, ...] = (
+    IndexSpec(Collections.ORDERS, [("order_number", ASCENDING)], "uniq_orders_number", unique=True),
+    IndexSpec(Collections.ORDERS, [("user_id", ASCENDING), ("created_at", DESCENDING)], "idx_orders_user_history"),
+    IndexSpec(Collections.ORDERS, [("status", ASCENDING), ("created_at", DESCENDING)], "idx_orders_status_created"),
+    IndexSpec(Collections.ORDERS, [("seller_groups.shop_id", ASCENDING), ("created_at", DESCENDING)], "idx_orders_seller_history"),
+)
+
 
 class IndexManager:
     """Applies declarative indexes idempotently to a MongoDB database."""
@@ -58,7 +65,12 @@ class IndexManager:
     @staticmethod
     def all_specs() -> tuple[IndexSpec, ...]:
         """Return all registered index specifications."""
-        return BASE_INDEXES + UNIQUE_IDENTITY_INDEXES + PRODUCT_DISCOVERY_INDEXES
+        return (
+            BASE_INDEXES
+            + UNIQUE_IDENTITY_INDEXES
+            + PRODUCT_DISCOVERY_INDEXES
+            + ORDER_HISTORY_INDEXES
+        )
 
     def ensure_all_indexes(self, db: Any) -> dict[str, list[str]]:
         """Create all configured indexes and return created index names per collection."""
