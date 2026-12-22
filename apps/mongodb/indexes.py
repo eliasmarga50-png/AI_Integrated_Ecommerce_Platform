@@ -26,6 +26,19 @@ BASE_INDEXES: tuple[IndexSpec, ...] = (
     IndexSpec(Collections.AUDIT_EVENTS, [("resource_type", ASCENDING), ("resource_id", ASCENDING), ("created_at", DESCENDING)], "idx_audit_resource"),
 )
 
+UNIQUE_IDENTITY_INDEXES: tuple[IndexSpec, ...] = (
+    IndexSpec(Collections.USERS, [("email", ASCENDING)], "uniq_users_email", unique=True),
+    IndexSpec(Collections.USERS, [("username", ASCENDING)], "uniq_users_username", unique=True),
+    IndexSpec(Collections.ROLES, [("role_name", ASCENDING)], "uniq_roles_name", unique=True),
+    IndexSpec(Collections.SHOPS, [("slug", ASCENDING)], "uniq_shops_slug", unique=True),
+    IndexSpec(Collections.CATEGORIES, [("slug", ASCENDING)], "uniq_categories_slug", unique=True),
+    IndexSpec(Collections.CATEGORIES, [("name", ASCENDING)], "uniq_categories_name", unique=True),
+    IndexSpec(Collections.PRODUCTS, [("slug", ASCENDING)], "uniq_products_slug", unique=True),
+    IndexSpec(Collections.CARTS, [("owner_id", ASCENDING)], "uniq_carts_owner", unique=True),
+    IndexSpec(Collections.REVIEWS, [("user_id", ASCENDING), ("product_id", ASCENDING)], "uniq_reviews_user_product", unique=True),
+    IndexSpec(Collections.WISHLISTS, [("user_id", ASCENDING), ("name", ASCENDING)], "uniq_wishlists_user_name", unique=True),
+)
+
 
 class IndexManager:
     """Applies declarative indexes idempotently to a MongoDB database."""
@@ -36,7 +49,7 @@ class IndexManager:
     @staticmethod
     def all_specs() -> tuple[IndexSpec, ...]:
         """Return all registered index specifications."""
-        return BASE_INDEXES
+        return BASE_INDEXES + UNIQUE_IDENTITY_INDEXES
 
     def ensure_all_indexes(self, db: Any) -> dict[str, list[str]]:
         """Create all configured indexes and return created index names per collection."""

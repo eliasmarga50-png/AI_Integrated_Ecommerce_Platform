@@ -2,6 +2,7 @@
 
 import mongomock
 from django.test import SimpleTestCase
+from pymongo.errors import DuplicateKeyError
 
 from apps.mongodb.conventions import Collections
 from apps.mongodb.indexes import IndexManager
@@ -17,3 +18,12 @@ class MongoIndexTests(SimpleTestCase):
         self.assertIn(Collections.SELLERS, created)
         self.assertIn("idx_sellers_user_id", created[Collections.SELLERS])
         self.assertIn("idx_notifications_user_unread", created[Collections.NOTIFICATIONS])
+
+    def test_unique_identity_constraints_reject_duplicates(self):
+        self.manager.ensure_all_indexes(self.db)
+        self.db[Collections.USERS].insert_one({"username": "u1", "email": "a@b.com"})
+        with self.assertRaises(DuplicateKeyError):
+            self.db[Collections.USERS].insert_one({"username": "u2", "email": "a@b.com"})
+        self.db[Collections.REVIEWS].insert_one({"user_id": "u1", "product_id": "p1", "rating": 5})
+        with self.assertRaises(DuplicateKeyError):
+            self.db[Collections.REVIEWS].insert_one({"user_id": "u1", "product_id": "p1", "rating": 4})
