@@ -2,6 +2,7 @@
 
 from django.test import SimpleTestCase
 from apps.mongodb.schemas.reviews import ReviewDocument
+from apps.mongodb.schemas.wishlists import WishlistDocument
 
 
 class EngagementSchemaTests(SimpleTestCase):
@@ -16,3 +17,12 @@ class EngagementSchemaTests(SimpleTestCase):
         payload = review.to_dict()
         self.assertEqual(payload["rating"], 5)
         self.assertFalse(payload["is_edited"])
+
+    def test_wishlist_document_serialization(self):
+        wl = WishlistDocument(
+            user_id="user-1",
+            items=[{"product_id": "prod-1", "price_at_save": "450.00"}],
+        )
+        payload = wl.to_dict()
+        self.assertEqual(payload["name"], "Default")
+        self.assertEqual(len(payload["items"]), 1)
