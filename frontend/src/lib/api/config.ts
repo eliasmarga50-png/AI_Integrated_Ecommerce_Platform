@@ -1,0 +1,43 @@
+import { TypedApiClient } from "@/lib/api/client";
+
+export const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "") ||
+  "http://127.0.0.1:8000/api/v1";
+
+export const API_ENDPOINTS = {
+  auth: {
+    login: "/auth/login/",
+    register: "/auth/register/",
+    logout: "/auth/logout/",
+    me: "/auth/me/",
+    refresh: "/auth/refresh/",
+  },
+  catalog: {
+    products: "/products/",
+    categories: "/categories/",
+    shops: "/shops/",
+  },
+  cart: {
+    detail: "/cart/",
+    add: "/cart/add/",
+    update: "/cart/update/",
+    remove: "/cart/remove/",
+  },
+  orders: {
+    list: "/orders/",
+    checkout: "/orders/checkout/",
+  },
+  ai: {
+    chat: "/ai/chat/",
+    search: "/ai/search/",
+    recommendations: "/ai/recommendations/",
+  },
+} as const;
+
+let accessTokenRef: string | null = null;
+
+export function setApiAccessToken(token: string | null): void {
+  accessTokenRef = token;
+}
+
+export const apiClient = new TypedApiClient(API_BASE_URL, () => accessTokenRef);
