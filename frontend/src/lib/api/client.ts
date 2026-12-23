@@ -1,3 +1,5 @@
+import { normalizeApiError } from "@/lib/api/errors";
+
 export interface RequestOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
   params?: Record<string, string | number | boolean | undefined>;
@@ -62,11 +64,7 @@ export class TypedApiClient {
       const payload = isJson ? ((await response.json()) as unknown) : await response.text();
 
       if (!response.ok) {
-        throw new Error(
-          typeof payload === "object" && payload !== null && "message" in payload
-            ? String((payload as { message: unknown }).message)
-            : `Request failed with status ${response.status}`
-        );
+        throw normalizeApiError(response.status, payload);
       }
 
       return payload as T;
