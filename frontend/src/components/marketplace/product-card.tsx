@@ -4,6 +4,8 @@ import type { Product } from "@/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { ProductPricing } from "@/components/marketplace/product-pricing";
+import { ProductRating } from "@/components/marketplace/product-rating";
 
 export interface ProductCardProps {
   product: Product;
@@ -55,13 +57,13 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
         </div>
 
         <div className="flex items-center justify-between gap-2 pt-1">
-          <div>
-            <p className="text-base font-bold text-foreground">
-              {product.currency} {product.price.toLocaleString("en-US", { minimumFractionDigits: 2 })}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              ★ {product.averageRating.toFixed(1)} ({product.reviewCount})
-            </p>
+          <div className="space-y-1">
+            <ProductPricing
+              price={product.price}
+              originalPrice={product.originalPrice}
+              currency={product.currency}
+            />
+            <ProductRating rating={product.averageRating} reviewCount={product.reviewCount} />
           </div>
           {onAddToCart ? (
             <Button
