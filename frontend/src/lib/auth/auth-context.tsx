@@ -39,8 +39,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    void refreshSession();
-  }, [refreshSession]);
+    let active = true;
+    apiClient
+      .get<User>(API_ENDPOINTS.auth.me)
+      .then((me) => {
+        if (active) setUser(me);
+      })
+      .catch(() => {
+        if (active) {
+          setUser(null);
+          setApiAccessToken(null);
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const login = useCallback(async (identifier: string, password: string) => {
     const response = await apiClient.post<{ user: User; accessToken?: string }>(
