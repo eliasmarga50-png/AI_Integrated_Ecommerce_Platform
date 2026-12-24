@@ -40,6 +40,7 @@ export function ProductImageFallback({
       src={src}
       alt={alt}
       loading={loading}
+      decoding="async"
       onError={() => setFailed(true)}
       className={cn("h-full w-full object-cover", className)}
     />
