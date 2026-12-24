@@ -7,6 +7,7 @@ from django.urls import include, path
 from django.shortcuts import render
 
 from apps.products.models import Product, Category
+from apps.products.api_views import HomepageAPIView
 from apps.shops.models import Shop
 
 
@@ -109,6 +110,13 @@ urlpatterns = [
     path(
         "ai/",
         include("apps.ai.urls"),
+    ),
+
+    # API v1
+    path(
+        "api/v1/homepage/",
+        HomepageAPIView.as_view(),
+        name="api-homepage",
     ),
 
     # HOME
