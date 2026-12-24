@@ -49,7 +49,7 @@ export function MarketplaceFooter() {
 
       <div className="border-t border-border bg-surface-muted/60 py-4">
         <div className="marketplace-container flex flex-col items-center justify-between gap-2 text-xs text-muted-foreground sm:flex-row">
-          <p>&copy; {new Date().getFullYear()} ZemaMarket. All rights reserved.</p>
+          <p>&copy; 2026 ZemaMarket. All rights reserved.</p>
           <p>ETB Marketplace &bull; Chapa &amp; Telebirr Ready</p>
         </div>
       </div>

@@ -57,10 +57,22 @@ export function MarketplaceHomepage({ initialData = null }: MarketplaceHomepageP
   }, []);
 
   useEffect(() => {
-    if (!initialData) {
-      void loadHomepage();
-    }
-  }, [initialData, loadHomepage]);
+    if (initialData) return;
+    let active = true;
+    fetchHomepageData()
+      .then((payload) => {
+        if (active) setData(payload);
+      })
+      .catch((err) => {
+        if (active) setError(getUserFriendlyErrorMessage(err));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialData]);
 
   const categories = data?.categories ?? [];
   const hasAnyCatalogData =
