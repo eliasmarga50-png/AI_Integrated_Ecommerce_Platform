@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ProductPricing } from "@/components/marketplace/product-pricing";
 import { ProductRating } from "@/components/marketplace/product-rating";
+import { ProductImageFallback } from "@/components/marketplace/product-image-fallback";
 
 export interface ProductCardProps {
   product: Product;
@@ -18,18 +19,11 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
   return (
     <Card className="group flex flex-col overflow-hidden transition-shadow hover:shadow-md">
       <Link href={`/products/${product.slug}`} className="relative block aspect-[4/3] bg-surface-muted">
-        {primaryImage ? (
-          <img
-            src={primaryImage.url}
-            alt={primaryImage.altText || product.name}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-            No image available
-          </div>
-        )}
+        <ProductImageFallback
+          src={primaryImage?.url}
+          alt={primaryImage?.altText || product.name}
+          className="transition-transform duration-300 group-hover:scale-105"
+        />
         {!product.isAvailable || product.stock <= 0 ? (
           <Badge variant="danger" className="absolute top-2 left-2">
             Out of stock
