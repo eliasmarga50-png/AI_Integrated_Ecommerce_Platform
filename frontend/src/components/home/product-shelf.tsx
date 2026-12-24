@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Product } from "@/types";
 import { ProductCard } from "@/components/marketplace/product-card";
+import { ResponsiveProductGrid } from "@/components/marketplace/responsive-product-grid";
 import { EmptyState } from "@/components/feedback/empty-state";
 
 export interface ProductShelfProps {
@@ -43,11 +44,11 @@ export function ProductShelf({
       {products.length === 0 ? (
         <EmptyState title={emptyTitle} description={emptyDescription} />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <ResponsiveProductGrid>
           {products.map((product) => (
             <ProductCard key={product.id} product={product} onAddToCart={onAddToCart} />
           ))}
-        </div>
+        </ResponsiveProductGrid>
       )}
     </section>
   );
