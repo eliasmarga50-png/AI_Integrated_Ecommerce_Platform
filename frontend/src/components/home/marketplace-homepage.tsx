@@ -89,6 +89,9 @@ export function MarketplaceHomepage({ initialData = null }: MarketplaceHomepageP
       />
 
       <main className="flex-1">
+        <p className="sr-only" aria-live="polite">
+          Delivery location set to {deliveryCity}
+        </p>
         {loading ? (
           <HomepageLoadingState />
         ) : error ? (
