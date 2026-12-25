@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { ShopStorefrontView } from "@/components/storefront/shop-storefront-view";
+import { HomepageLoadingState } from "@/components/home/homepage-loading-state";
 
 export async function generateMetadata({
   params,
@@ -16,11 +18,19 @@ export async function generateMetadata({
   });
 }
 
-export default async function ShopStorefrontPage({
+async function ShopContent({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  return <ShopStorefrontView slug={slug} />;
+}
+
+export default function ShopStorefrontPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
-  return <ShopStorefrontView slug={slug} />;
+  return (
+    <Suspense fallback={<HomepageLoadingState />}>
+      <ShopContent params={params} />
+    </Suspense>
+  );
 }

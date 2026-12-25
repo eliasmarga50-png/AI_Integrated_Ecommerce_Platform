@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { CatalogBrowser } from "@/components/catalog/catalog-browser";
+import { HomepageLoadingState } from "@/components/home/homepage-loading-state";
 
 export async function generateMetadata({
   params,
@@ -16,11 +18,19 @@ export async function generateMetadata({
   });
 }
 
-export default async function CategoryLandingPage({
+async function CategoryContent({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  return <CatalogBrowser lockedCategorySlug={slug} />;
+}
+
+export default function CategoryLandingPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
-  return <CatalogBrowser lockedCategorySlug={slug} />;
+  return (
+    <Suspense fallback={<HomepageLoadingState />}>
+      <CategoryContent params={params} />
+    </Suspense>
+  );
 }

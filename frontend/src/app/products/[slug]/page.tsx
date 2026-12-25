@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { ProductDetailView } from "@/components/product-detail/product-detail-view";
+import { HomepageLoadingState } from "@/components/home/homepage-loading-state";
 
 export async function generateMetadata({
   params,
@@ -16,11 +18,19 @@ export async function generateMetadata({
   });
 }
 
-export default async function ProductDetailPage({
+async function ProductContent({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  return <ProductDetailView slug={slug} />;
+}
+
+export default function ProductDetailPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
-  return <ProductDetailView slug={slug} />;
+  return (
+    <Suspense fallback={<HomepageLoadingState />}>
+      <ProductContent params={params} />
+    </Suspense>
+  );
 }
