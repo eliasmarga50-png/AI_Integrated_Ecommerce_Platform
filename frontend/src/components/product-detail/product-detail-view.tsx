@@ -12,6 +12,13 @@ import { StockAvailabilityBadge } from "@/components/catalog/stock-availability-
 import { ProductRatingSummary } from "@/components/catalog/product-rating-summary";
 import { SellerIdentity } from "@/components/catalog/seller-identity";
 import { SellerVerificationBadge } from "@/components/catalog/seller-verification-badge";
+import { VariationSelector } from "@/components/product-detail/variation-selector";
+import { ProductPurchaseActions } from "@/components/product-detail/product-purchase-actions";
+import { DeliveryInformation } from "@/components/product-detail/delivery-information";
+import { SellerStorefrontCard } from "@/components/product-detail/seller-storefront-card";
+import { ProductSpecifications } from "@/components/product-detail/product-specifications";
+import { ProductReviewsAndQA } from "@/components/product-detail/product-reviews-qa";
+import { RelatedProductsSection } from "@/components/product-detail/related-products-section";
 import { ErrorState } from "@/components/feedback/error-state";
 import { Skeleton } from "@/components/feedback/skeleton";
 
@@ -22,6 +29,7 @@ export interface ProductDetailViewProps {
 
 export function ProductDetailView({ slug, initialProduct = null }: ProductDetailViewProps) {
   const [product, setProduct] = useState<ProductDetail | null>(initialProduct);
+  const [selectedSku, setSelectedSku] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(!initialProduct);
   const [error, setError] = useState<string | null>(null);
 
@@ -104,8 +112,40 @@ export function ProductDetailView({ slug, initialProduct = null }: ProductDetail
           </div>
 
           <p className="text-sm leading-relaxed text-muted-foreground">{product.description}</p>
+
+          <VariationSelector
+            variations={product.variations}
+            selectedSku={selectedSku ?? product.variations?.[0]?.sku}
+            onSelect={setSelectedSku}
+          />
+
+          <ProductPurchaseActions
+            productName={product.name}
+            stock={product.stock}
+            isAvailable={product.isAvailable}
+          />
+
+          <DeliveryInformation locationCity={product.shop?.locationCity} />
+          <SellerStorefrontCard shop={product.shop} />
         </div>
       </div>
+
+      <ProductSpecifications
+        attributes={product.attributes}
+        brand={product.brand}
+        categoryName={product.category.name}
+      />
+
+      <ProductReviewsAndQA
+        reviews={product.reviews}
+        averageRating={product.averageRating}
+        reviewCount={product.reviewCount}
+      />
+
+      <RelatedProductsSection
+        products={product.relatedProducts}
+        categorySlug={product.category.slug}
+      />
     </main>
   );
 }
