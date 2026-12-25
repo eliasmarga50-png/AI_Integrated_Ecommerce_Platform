@@ -19,6 +19,7 @@ import { SellerStorefrontCard } from "@/components/product-detail/seller-storefr
 import { ProductSpecifications } from "@/components/product-detail/product-specifications";
 import { ProductReviewsAndQA } from "@/components/product-detail/product-reviews-qa";
 import { RelatedProductsSection } from "@/components/product-detail/related-products-section";
+import { ProductShareButton } from "@/components/product-detail/product-share-button";
 import { ErrorState } from "@/components/feedback/error-state";
 import { Skeleton } from "@/components/feedback/skeleton";
 
@@ -88,9 +89,12 @@ export function ProductDetailView({ slug, initialProduct = null }: ProductDetail
         <ImageGallery images={product.images} productName={product.name} />
 
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <SellerIdentity shop={product.shop} />
-            {product.shop ? <SellerVerificationBadge isVerified={product.shop.isVerified} /> : null}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <SellerIdentity shop={product.shop} />
+              {product.shop ? <SellerVerificationBadge isVerified={product.shop.isVerified} /> : null}
+            </div>
+            <ProductShareButton title={product.name} />
           </div>
 
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{product.name}</h1>
