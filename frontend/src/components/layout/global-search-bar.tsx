@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { fetchSearchSuggestions, type SearchSuggestion } from "@/lib/api/catalog";
 import { getRecentSearches, saveRecentSearch } from "@/lib/search/recent-searches";
+import { HighlightedText } from "@/components/catalog/highlighted-text";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -131,7 +132,7 @@ export function GlobalSearchBar({
                     onClick={() => setOpen(false)}
                     className="block px-3 py-2 text-sm text-foreground hover:bg-surface-muted"
                   >
-                    {item.label}
+                    <HighlightedText text={item.label} query={query} />
                   </Link>
                 </li>
               ))}
