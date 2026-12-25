@@ -16,6 +16,7 @@ import { ProductListItem } from "@/components/catalog/product-list-item";
 import { CatalogViewToggle, type CatalogViewMode } from "@/components/catalog/catalog-view-toggle";
 import { CatalogSortSelect, type CatalogSortOption } from "@/components/catalog/catalog-sort";
 import { CatalogFiltersSidebar } from "@/components/catalog/catalog-filters-sidebar";
+import { MobileFilterDrawer } from "@/components/catalog/mobile-filter-drawer";
 import { ActiveFilterChips } from "@/components/catalog/active-filter-chips";
 import { Pagination } from "@/components/marketplace/pagination";
 import { ErrorState } from "@/components/feedback/error-state";
@@ -83,6 +84,14 @@ export function CatalogBrowser({ lockedCategorySlug }: CatalogBrowserProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          <MobileFilterDrawer
+            filters={effectiveFilters}
+            categories={categories}
+            shops={shops}
+            lockedCategorySlug={lockedCategorySlug}
+            onUpdate={updateFilters}
+            onClear={clearFilters}
+          />
           <CatalogSortSelect
             value={(effectiveFilters.sort as CatalogSortOption) ?? "newest"}
             onChange={(sort) => updateFilters({ sort })}
