@@ -16,6 +16,7 @@ import { ProductListItem } from "@/components/catalog/product-list-item";
 import { CatalogViewToggle, type CatalogViewMode } from "@/components/catalog/catalog-view-toggle";
 import { CatalogSortSelect, type CatalogSortOption } from "@/components/catalog/catalog-sort";
 import { CatalogFiltersSidebar } from "@/components/catalog/catalog-filters-sidebar";
+import { ActiveFilterChips } from "@/components/catalog/active-filter-chips";
 import { Pagination } from "@/components/marketplace/pagination";
 import { ErrorState } from "@/components/feedback/error-state";
 import { EmptyState } from "@/components/feedback/empty-state";
@@ -107,6 +108,12 @@ export function CatalogBrowser({ lockedCategorySlug }: CatalogBrowserProps) {
         </div>
 
         <div className="space-y-6">
+          <ActiveFilterChips
+            filters={effectiveFilters}
+            lockedCategorySlug={lockedCategorySlug}
+            onRemove={(key) => updateFilters({ [key]: undefined })}
+            onClearAll={clearFilters}
+          />
           {loading ? (
             <ResponsiveProductGrid>
               {Array.from({ length: 8 }).map((_, i) => (
