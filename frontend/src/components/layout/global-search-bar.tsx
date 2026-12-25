@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { fetchSearchSuggestions, type SearchSuggestion } from "@/lib/api/catalog";
+import { getRecentSearches, saveRecentSearch } from "@/lib/search/recent-searches";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,7 @@ export function GlobalSearchBar({
 }: GlobalSearchBarProps) {
   const [query, setQuery] = useState(initialQuery);
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const router = useRouter();
 
@@ -44,6 +46,7 @@ export function GlobalSearchBar({
     event.preventDefault();
     const trimmed = query.trim();
     if (!trimmed) return;
+    setRecentSearches(saveRecentSearch(trimmed));
     setOpen(false);
     if (onSearch) {
       onSearch(trimmed);
@@ -67,6 +70,11 @@ export function GlobalSearchBar({
           id="global-product-search"
           type="search"
           value={query}
+          onFocus={() => {
+            const recent = getRecentSearches();
+            setRecentSearches(recent);
+            if (recent.length > 0 || suggestions.length > 0) setOpen(true);
+          }}
           onChange={(e) => {
             const val = e.target.value;
             setQuery(val);
@@ -89,23 +97,44 @@ export function GlobalSearchBar({
         </Button>
       </form>
 
-      {open && suggestions.length > 0 ? (
+      {open && (suggestions.length > 0 || recentSearches.length > 0) ? (
         <ul
           role="listbox"
           aria-label="Search suggestions"
           className="absolute right-0 left-0 z-50 mt-1 rounded-lg border border-border bg-surface py-1 shadow-lg"
         >
-          {suggestions.map((item) => (
-            <li key={item.slug}>
-              <Link
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="block px-3 py-2 text-sm text-foreground hover:bg-surface-muted"
-              >
-                {item.label}
-              </Link>
+          {suggestions.length === 0 && recentSearches.length > 0 ? (
+            <li className="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Recent Searches
             </li>
-          ))}
+          ) : null}
+          {suggestions.length === 0
+            ? recentSearches.map((term) => (
+                <li key={term}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery(term);
+                      setOpen(false);
+                      router.push(`/products?q=${encodeURIComponent(term)}`);
+                    }}
+                    className="w-full px-3 py-2 text-left text-sm text-foreground hover:bg-surface-muted"
+                  >
+                    {term}
+                  </button>
+                </li>
+              ))
+            : suggestions.map((item) => (
+                <li key={item.slug}>
+                  <Link
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    className="block px-3 py-2 text-sm text-foreground hover:bg-surface-muted"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
         </ul>
       ) : null}
     </div>
