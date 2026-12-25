@@ -3,6 +3,7 @@
 export type CatalogSortOption = "newest" | "price_asc" | "price_desc" | "popular";
 
 export const SORT_OPTIONS: Array<{ value: CatalogSortOption; label: string }> = [
+  { value: "popular", label: "Most Popular" },
   { value: "price_asc", label: "Price: Low to High" },
   { value: "price_desc", label: "Price: High to Low" },
 ];
