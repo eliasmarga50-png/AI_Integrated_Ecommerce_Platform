@@ -7,7 +7,15 @@ from django.urls import include, path
 from django.shortcuts import render
 
 from apps.products.models import Product, Category
-from apps.products.api_views import HomepageAPIView
+from apps.products.api_views import (
+    CategoryListAPIView,
+    HomepageAPIView,
+    ProductCatalogAPIView,
+    ProductDetailAPIView,
+    SearchSuggestionsAPIView,
+    ShopDetailAPIView,
+    ShopListAPIView,
+)
 from apps.shops.models import Shop
 
 
@@ -117,6 +125,36 @@ urlpatterns = [
         "api/v1/homepage/",
         HomepageAPIView.as_view(),
         name="api-homepage",
+    ),
+    path(
+        "api/v1/products/",
+        ProductCatalogAPIView.as_view(),
+        name="api-products",
+    ),
+    path(
+        "api/v1/products/<slug:slug>/",
+        ProductDetailAPIView.as_view(),
+        name="api-product-detail",
+    ),
+    path(
+        "api/v1/search/suggestions/",
+        SearchSuggestionsAPIView.as_view(),
+        name="api-search-suggestions",
+    ),
+    path(
+        "api/v1/categories/",
+        CategoryListAPIView.as_view(),
+        name="api-categories",
+    ),
+    path(
+        "api/v1/shops/",
+        ShopListAPIView.as_view(),
+        name="api-shops",
+    ),
+    path(
+        "api/v1/shops/<slug:slug>/",
+        ShopDetailAPIView.as_view(),
+        name="api-shop-detail",
     ),
 
     # HOME

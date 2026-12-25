@@ -43,11 +43,39 @@ export interface Product {
   currency: "ETB" | "USD";
   stock: number;
   isAvailable: boolean;
+  brand?: string;
+  attributes?: Record<string, string>;
+  variations?: Array<{
+    sku: string;
+    label: string;
+    price: number;
+    stock: number;
+  }>;
   category: Category;
   shop?: ShopSummary;
   images: ProductImage[];
   averageRating: number;
   reviewCount: number;
+}
+
+export interface ProductReview {
+  id: string;
+  authorName: string;
+  rating: number;
+  title: string;
+  comment: string;
+  isEdited: boolean;
+  createdAt: string;
+}
+
+export interface ProductDetail extends Product {
+  reviews: ProductReview[];
+  relatedProducts: Product[];
+}
+
+export interface ShopDetail extends ShopSummary {
+  description: string;
+  products: Product[];
 }
 
 export interface OrderSummary {
