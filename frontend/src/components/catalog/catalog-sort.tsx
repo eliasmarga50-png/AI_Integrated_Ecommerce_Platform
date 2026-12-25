@@ -3,6 +3,7 @@
 export type CatalogSortOption = "newest" | "price_asc" | "price_desc" | "popular";
 
 export const SORT_OPTIONS: Array<{ value: CatalogSortOption; label: string }> = [
+  { value: "newest", label: "Newest Arrivals" },
   { value: "popular", label: "Most Popular" },
   { value: "price_asc", label: "Price: Low to High" },
   { value: "price_desc", label: "Price: High to Low" },
@@ -13,7 +14,7 @@ export interface CatalogSortSelectProps {
   onChange: (sort: CatalogSortOption) => void;
 }
 
-export function CatalogSortSelect({ value = "price_asc", onChange }: CatalogSortSelectProps) {
+export function CatalogSortSelect({ value = "newest", onChange }: CatalogSortSelectProps) {
   return (
     <div className="flex items-center gap-2">
       <label htmlFor="catalog-sort" className="text-xs font-medium text-muted-foreground">
