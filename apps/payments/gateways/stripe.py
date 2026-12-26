@@ -119,7 +119,8 @@ class StripeGateway(BasePaymentGateway):
                 intent.status == "succeeded"
             ),
             "transaction_reference": intent.id,
-            "gateway_reference": latest_charge,
+            "gateway_reference": intent.id,
+            "charge_id": latest_charge,
             "amount": Decimal(intent.amount) / Decimal("100"),
             "currency": intent.currency.upper(),
             "payment_method": payment_method,
