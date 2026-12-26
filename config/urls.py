@@ -7,6 +7,14 @@ from django.urls import include, path
 from django.shortcuts import render
 
 from apps.products.models import Product, Category
+from apps.accounts.api_views import (
+    AccountVerifyAPIView,
+    LoginAPIView,
+    LogoutAPIView,
+    MeAPIView,
+    PasswordRecoveryAPIView,
+    RegisterAPIView,
+)
 from apps.products.api_views import (
     CategoryListAPIView,
     HomepageAPIView,
@@ -121,6 +129,12 @@ urlpatterns = [
     ),
 
     # API v1
+    path("api/v1/auth/register/", RegisterAPIView.as_view(), name="api-auth-register"),
+    path("api/v1/auth/login/", LoginAPIView.as_view(), name="api-auth-login"),
+    path("api/v1/auth/logout/", LogoutAPIView.as_view(), name="api-auth-logout"),
+    path("api/v1/auth/me/", MeAPIView.as_view(), name="api-auth-me"),
+    path("api/v1/auth/verify/", AccountVerifyAPIView.as_view(), name="api-auth-verify"),
+    path("api/v1/auth/password-recovery/", PasswordRecoveryAPIView.as_view(), name="api-auth-recovery"),
     path(
         "api/v1/homepage/",
         HomepageAPIView.as_view(),
