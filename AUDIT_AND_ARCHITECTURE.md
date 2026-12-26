@@ -1,9 +1,9 @@
 # Phase 1: Project Audit, Architecture Assessment & Implementation State
 
 **Project:** AI-Integrated E-Commerce Platform  
-**Current Phase:** Phase 7 — Cart, Checkout and Multi-Vendor Orders (Completed on `cart_checkout_orders`)  
-**Next Phase:** Phase 8 — Payment, Delivery and Refund Management (Awaiting PR Merge & Approval)  
-**Git Branch:** `cart_checkout_orders` (branched from `main` at `83470dd`)
+**Current Phase:** Phase 8 — Payment, Delivery and Refund Management (Completed on `cart_checkout_orders`)  
+**Next Phase:** Phase 9 — AI Shopping Assistant and Intelligent Search (Awaiting Approval)  
+**Git Branch:** `cart_checkout_orders` (Phase 7 HEAD: `dc6668c`)
 
 ---
 
@@ -196,5 +196,25 @@
 
 ---
 
-## 13. Next Action
-Review & merge PR from `cart_checkout_orders` → `main`, then proceed to **Phase 8 — Payment, Delivery and Refund Management**.
+## 13. Phase 8 — Payment, Delivery & Refund Management Report
+
+- **Branch:** `cart_checkout_orders` (continues from Phase 7 `dc6668c`).
+- **Payment Gateways & Security (`apps/payments/`):**
+  - Updated `BasePaymentGateway` with payment-scoped `Idempotency-Key` support, `ChapaGateway` (`checkout_url` normalization + `refund_payment`), `TelebirrGateway` (canonical HMAC-SHA256 `sign_payload` + `normalize_verification`), and `StripeGateway` (`gateway_reference` preserves `intent.id` for refunds).
+  - Extended `Payment` with `idempotency_key`, added `PaymentAuditEvent`, `RefundRecord`, and `SellerPayoutLedger` (5% platform commission).
+  - Hardened `PaymentService` with `select_for_update()` locking, `mark_failed`, `process_refund` (reversing payouts & cancelling order), `record_seller_payouts`, and `record_audit_event`.
+  - Fixed `PaymentWebhookView` (`@method_decorator(csrf_exempt, name="dispatch")`), `PaymentWebhookHandler` (`Decimal` amount comparison), and `PaymentCheckoutView.get`.
+  - Added DRF APIs: `/api/v1/payments/`, `/api/v1/payments/<tx_ref>/verify/`, `/api/v1/payments/admin/oversight/`, `/api/v1/payments/admin/<tx_ref>/refund/`, `/api/v1/payments/seller/payouts/`.
+- **Delivery (`apps/orders/delivery.py`, `delivery_api_views.py`):**
+  - Added `BaseDeliveryProvider`, `ManualDeliveryProvider`, `calculate_delivery_quote` (service-area & fee rules), `DeliveryShipment` model, and `/api/v1/delivery/quote/` + `/api/v1/delivery/<order_number>/assign/`.
+- **Frontend (`frontend/src/`):**
+  - Added `PaymentInitiator` (Chapa/Telebirr/Stripe/PayPal), `/payments` (history), `/payments/verify` (recovery), `AdminPaymentOversight` (refunds + ledger), `SellerPayoutLedgerView`, and `SellerDeliveryManager`.
+- **Commit Consolidation Note:** Implemented and verified across **17 coherent atomic commits** on `cart_checkout_orders`.
+- **Verification Results:**
+  - `apps.payments.tests.test_phase8_api` + `apps.orders.test_phase8_delivery`: **7/7 passed**; `apps.payments.tests.test_services`: **13/13 passed** (72/73 in full `apps.payments.tests` before the `record_audit_event` mock guard, and `test_services` 13/13 passed after).
+  - `npm test` (Vitest): **6 files, 23/23 tests passed**; `eslint`: **0 errors**; `tsc --noEmit`: **0 errors**; `next build`: **Succeeded** (30 routes).
+
+---
+
+## 14. Next Action
+Review & merge `cart_checkout_orders` → `main` (or proceed on branch) for **Phase 9 — AI Shopping Assistant and Intelligent Search**.

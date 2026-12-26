@@ -27,6 +27,8 @@ class ChapaGateway(BasePaymentGateway):
 
     VERIFY_ENDPOINT = "/v1/transaction/verify/{tx_ref}"
 
+    REFUND_ENDPOINT = "/v1/refund/{tx_ref}"
+
     def initialize_payment(self, payment):
         """
         Initialize a Chapa checkout transaction.
@@ -42,18 +44,23 @@ class ChapaGateway(BasePaymentGateway):
             "callback_url": settings.CHAPA_CALLBACK_URL,
             "return_url": settings.CHAPA_RETURN_URL,
             "customization": {
-                "title": "AI_Ecommerce",
+                "title": "ZemaMarket",
                 "description": (
-                    f"Payment for Order #{payment.order.id}"
+                    f"Payment for Order #{payment.order.order_number}"
                 ),
             },
         }
 
-        return self.request(
+        response = self.request(
             method="POST",
             endpoint=self.INITIALIZE_ENDPOINT,
             data=payload,
         )
+        if response.get("success") and isinstance(response.get("data"), dict):
+            inner = response["data"].get("data") or response["data"]
+            if isinstance(inner, dict) and inner.get("checkout_url"):
+                response["checkout_url"] = inner["checkout_url"]
+        return response
 
     def verify_payment(
         self,
@@ -77,14 +84,17 @@ class ChapaGateway(BasePaymentGateway):
         payment,
     ):
         """
-        Placeholder.
-
-        Refund support can be added when the
-        application introduces refund workflows.
+        Initiate a Chapa refund for a completed transaction reference.
         """
+        tx_ref = payment.transaction_reference or payment.gateway_reference
+        if not tx_ref:
+            raise ValueError("Chapa transaction reference is required for refund.")
 
-        raise NotImplementedError(
-            "Refund integration is not implemented."
+        endpoint = self.REFUND_ENDPOINT.format(tx_ref=tx_ref)
+        return self.request(
+            method="POST",
+            endpoint=endpoint,
+            data={"amount": str(payment.amount)},
         )
 
     def normalize_verification(self, response):

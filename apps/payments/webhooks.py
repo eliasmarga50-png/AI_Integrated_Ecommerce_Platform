@@ -15,6 +15,7 @@ boundary.
 
 from __future__ import annotations
 
+from decimal import Decimal, InvalidOperation
 import json
 from datetime import datetime, timezone as dt_timezone
 
@@ -164,7 +165,12 @@ class PaymentWebhookHandler:
         # 6. Confirm amount
         # -------------------------------------------------
 
-        if str(payment.amount) != str(amount):
+        try:
+            parsed_amount = Decimal(str(amount))
+        except (InvalidOperation, TypeError, ValueError) as exc:
+            raise AmountMismatchError() from exc
+
+        if parsed_amount != payment.amount:
             raise AmountMismatchError()
 
         # -------------------------------------------------

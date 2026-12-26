@@ -12,6 +12,8 @@ import { SellerProfileAndSettings } from "@/components/dashboard/seller/seller-s
 import { SellerVerificationForm } from "@/components/dashboard/seller/seller-verification";
 import { SellerProductManager } from "@/components/dashboard/seller/seller-product-manager";
 import { SellerAnalyticsAndOrders } from "@/components/dashboard/seller/seller-analytics-and-orders";
+import { SellerPayoutLedgerView } from "@/components/dashboard/seller/payout-ledger";
+import { SellerDeliveryManager } from "@/components/dashboard/seller/delivery-manager";
 import { ErrorState } from "@/components/feedback/error-state";
 import { Skeleton } from "@/components/feedback/skeleton";
 
@@ -70,6 +72,11 @@ export default function SellerDashboardPage() {
         ) : (
           <div className="space-y-6">
             <SellerAnalyticsAndOrders data={data} />
+            <SellerDeliveryManager
+              orderNumbers={data.orders.map((o) => o.orderNumber)}
+              onAssigned={reload}
+            />
+            <SellerPayoutLedgerView />
             <SellerProductManager
               products={data.products}
               categories={categories}

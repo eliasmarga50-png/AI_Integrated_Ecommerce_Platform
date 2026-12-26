@@ -11,6 +11,7 @@ import { formatMoney } from "@/components/marketplace/product-pricing";
 import { OrderTrackingTimeline } from "@/components/orders/order-tracking-timeline";
 import { OrderActionsPanel } from "@/components/orders/order-actions-panel";
 import { OrderReceiptCard } from "@/components/orders/order-receipt";
+import { PaymentInitiator } from "@/components/payments/payment-initiator";
 import { ErrorState } from "@/components/feedback/error-state";
 import { Skeleton } from "@/components/feedback/skeleton";
 
@@ -78,6 +79,13 @@ export function CustomerOrderDetailView({ orderNumber }: { orderNumber: string }
               </div>
             </div>
 
+            <PaymentInitiator
+              orderNumber={order.orderNumber}
+              orderStatus={order.status}
+              onVerified={() => {
+                void fetchOrderTrackingApi(order.orderNumber).then(setOrder);
+              }}
+            />
             <OrderTrackingTimeline
               status={order.status}
               fulfillmentGroups={order.fulfillmentGroups}

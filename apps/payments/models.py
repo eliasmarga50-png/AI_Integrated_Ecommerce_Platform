@@ -91,6 +91,13 @@ class Payment(models.Model):
         null=True,
     )
 
+    idempotency_key = models.CharField(
+        max_length=100,
+        unique=True,
+        blank=True,
+        null=True,
+    )
+
     def save(self, *args, **kwargs):
         if not self.transaction_reference:
             self.transaction_reference = (
@@ -115,3 +122,111 @@ class Payment(models.Model):
             f"{self.amount} {self.currency} - "
             f"{self.get_status_display()}"
         )
+
+
+class PaymentAuditEvent(models.Model):
+    """Immutable audit log for payment lifecycle transitions and webhooks."""
+
+    payment = models.ForeignKey(
+        Payment,
+        on_delete=models.CASCADE,
+        related_name="audit_events",
+    )
+    event_type = models.CharField(max_length=64)
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    gateway_reference = models.CharField(max_length=255, blank=True, default="")
+    details = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class RefundRecord(models.Model):
+    """Tracks refund requests, authorizations, and gateway refund references."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        COMPLETED = "completed", "Completed"
+        FAILED = "failed", "Failed"
+
+    payment = models.ForeignKey(
+        Payment,
+        on_delete=models.PROTECT,
+        related_name="refunds",
+    )
+    initiated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+    reason = models.TextField(blank=True, default="")
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    gateway_refund_id = models.CharField(max_length=255, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class SellerPayoutLedger(models.Model):
+    """Records seller gross sales, platform commission, and net payout per completed order."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        SETTLED = "settled", "Settled"
+        REVERSED = "reversed", "Reversed"
+
+    payment = models.ForeignKey(
+        Payment,
+        on_delete=models.PROTECT,
+        related_name="payout_entries",
+    )
+    order = models.ForeignKey(
+        "orders.Order",
+        on_delete=models.PROTECT,
+        related_name="payout_entries",
+    )
+    shop = models.ForeignKey(
+        "shops.Shop",
+        on_delete=models.PROTECT,
+        related_name="payout_entries",
+    )
+    gross_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    commission_rate = models.DecimalField(
+        max_digits=5, decimal_places=4, default=Decimal("0.0500")
+    )
+    commission_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    net_payout_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["payment", "shop"],
+                name="unique_payout_per_payment_shop",
+            )
+        ]

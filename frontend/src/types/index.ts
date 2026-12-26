@@ -187,6 +187,52 @@ export interface FullOrderPayload {
   customerEmail?: string;
 }
 
+export type PaymentGatewayCode = "chapa" | "telebirr" | "stripe" | "paypal";
+
+export interface PaymentView {
+  id: string;
+  orderNumber: string;
+  amount: number;
+  currency: string;
+  status: "pending" | "processing" | "completed" | "failed" | "refunded";
+  gateway: PaymentGatewayCode;
+  paymentMethod: string;
+  transactionReference: string;
+  gatewayReference?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  customerEmail?: string;
+}
+
+export interface SellerPayoutEntry {
+  id: string;
+  orderNumber: string;
+  shopName: string;
+  grossAmount: number;
+  commissionRate?: number;
+  commissionAmount: number;
+  netPayoutAmount: number;
+  status: "pending" | "settled" | "reversed";
+  createdAt: string;
+}
+
+export interface DeliveryQuote {
+  city: string;
+  method: string;
+  isServiceable: boolean;
+  fee: number;
+  estimatedDays: string;
+}
+
+export interface DeliveryAssignmentResult {
+  orderNumber: string;
+  provider: string;
+  courierName: string;
+  courierPhone: string;
+  trackingCode: string;
+  status: "pending" | "assigned" | "in_transit" | "delivered" | "failed";
+}
+
 export interface OrderSummary {
   id: string;
   orderNumber: string;

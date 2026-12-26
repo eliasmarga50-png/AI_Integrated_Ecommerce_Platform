@@ -60,7 +60,7 @@ class BasePaymentGateway:
     # Headers
     # -------------------------------------------------
 
-    def get_headers(self):
+    def get_headers(self, idempotency_key=None):
         """
         Default authentication headers.
 
@@ -76,7 +76,7 @@ class BasePaymentGateway:
             "Content-Type": "application/json",
             "Accept": "application/json",
             "Idempotency-Key": (
-                generate_idempotency_key()
+                idempotency_key or generate_idempotency_key()
             ),
         }
 

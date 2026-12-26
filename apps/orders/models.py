@@ -259,3 +259,30 @@ class OrderRequest(models.Model):
         default=RequestStatus.SUBMITTED,
     )
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class DeliveryShipment(models.Model):
+    """Tracks delivery provider assignment, courier details, and status transitions."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        ASSIGNED = "assigned", "Assigned"
+        IN_TRANSIT = "in_transit", "In Transit"
+        DELIVERED = "delivered", "Delivered"
+        FAILED = "failed", "Failed"
+
+    fulfillment_group = models.OneToOneField(
+        SellerFulfillmentGroup,
+        on_delete=models.CASCADE,
+        related_name="shipment",
+    )
+    provider = models.CharField(max_length=32, default="manual")
+    courier_name = models.CharField(max_length=100, blank=True, default="")
+    courier_phone = models.CharField(max_length=20, blank=True, default="")
+    tracking_code = models.CharField(max_length=64, blank=True, default="")
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    updated_at = models.DateTimeField(auto_now=True)
