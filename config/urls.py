@@ -32,6 +32,17 @@ from apps.orders.api_views import (
     OrderRequestAPIView,
     SellerFulfillmentUpdateAPIView,
 )
+from apps.orders.delivery_api_views import (
+    DeliveryQuoteAPIView,
+    SellerDeliveryAssignAPIView,
+)
+from apps.payments.api_views import (
+    AdminPaymentOversightAPIView,
+    AdminRefundAPIView,
+    PaymentListAndInitiateAPIView,
+    PaymentVerifyAPIView,
+    SellerPayoutLedgerAPIView,
+)
 from apps.dashboard.api_views import (
     AdminCategoryCreateAPIView,
     AdminDashboardAPIView,
@@ -187,6 +198,13 @@ urlpatterns = [
     path("api/v1/orders/<str:order_number>/request/", OrderRequestAPIView.as_view(), name="api-orders-request"),
     path("api/v1/orders/<str:order_number>/fulfillment/", SellerFulfillmentUpdateAPIView.as_view(), name="api-orders-fulfillment"),
     path("api/v1/orders/<str:order_number>/receipt/", OrderReceiptAPIView.as_view(), name="api-orders-receipt"),
+    path("api/v1/delivery/quote/", DeliveryQuoteAPIView.as_view(), name="api-delivery-quote"),
+    path("api/v1/delivery/<str:order_number>/assign/", SellerDeliveryAssignAPIView.as_view(), name="api-delivery-assign"),
+    path("api/v1/payments/", PaymentListAndInitiateAPIView.as_view(), name="api-payments"),
+    path("api/v1/payments/<str:transaction_reference>/verify/", PaymentVerifyAPIView.as_view(), name="api-payments-verify"),
+    path("api/v1/payments/admin/oversight/", AdminPaymentOversightAPIView.as_view(), name="api-payments-admin-oversight"),
+    path("api/v1/payments/admin/<str:transaction_reference>/refund/", AdminRefundAPIView.as_view(), name="api-payments-admin-refund"),
+    path("api/v1/payments/seller/payouts/", SellerPayoutLedgerAPIView.as_view(), name="api-payments-seller-payouts"),
     path(
         "api/v1/homepage/",
         HomepageAPIView.as_view(),
