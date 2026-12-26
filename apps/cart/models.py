@@ -76,6 +76,23 @@ class CartItem(models.Model):
         default=1
     )
 
+    unit_price_snapshot = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+    )
+
+    variant_sku = models.CharField(
+        max_length=64,
+        blank=True,
+        default="",
+    )
+
+    saved_for_later = models.BooleanField(
+        default=False,
+    )
+
     added_at = models.DateTimeField(
         auto_now_add=True
     )

@@ -28,14 +28,49 @@ class Order(models.Model):
     )
 
     order_number = models.CharField(
-        max_length=20,
+        max_length=32,
         unique=True,
+    )
+
+    idempotency_key = models.CharField(
+        max_length=64,
+        unique=True,
+        null=True,
+        blank=True,
     )
 
     status = models.CharField(
         max_length=20,
         choices=Status.choices,
         default=Status.PENDING,
+    )
+
+    subtotal_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        validators=[MinValueValidator(Decimal("0.00"))],
+    )
+
+    discount_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        validators=[MinValueValidator(Decimal("0.00"))],
+    )
+
+    delivery_fee = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        validators=[MinValueValidator(Decimal("0.00"))],
+    )
+
+    tax_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        validators=[MinValueValidator(Decimal("0.00"))],
     )
 
     total_amount = models.DecimalField(
@@ -45,6 +80,17 @@ class Order(models.Model):
         validators=[
             MinValueValidator(Decimal("0.00")),
         ],
+    )
+
+    delivery_method = models.CharField(
+        max_length=32,
+        default="standard",
+    )
+
+    coupon_code = models.CharField(
+        max_length=32,
+        blank=True,
+        default="",
     )
     
     currency=models.CharField(
@@ -120,5 +166,96 @@ class OrderItem(models.Model):
         ],
     )
 
+    shop = models.ForeignKey(
+        "shops.Shop",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="order_items",
+    )
+
+    variant_sku = models.CharField(
+        max_length=64,
+        blank=True,
+        default="",
+    )
+
     def __str__(self):
         return f"{self.product_name} × {self.quantity}"
+
+
+class SellerFulfillmentGroup(models.Model):
+    """Tracks seller-specific fulfillment within a multi-vendor parent order."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        ACCEPTED = "accepted", "Accepted"
+        PROCESSING = "processing", "Processing"
+        DISPATCHED = "dispatched", "Dispatched"
+        DELIVERED = "delivered", "Delivered"
+        CANCELLED = "cancelled", "Cancelled"
+
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        related_name="fulfillment_groups",
+    )
+    shop = models.ForeignKey(
+        "shops.Shop",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="fulfillment_groups",
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    subtotal_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal("0.00"),
+    )
+    delivery_fee = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal("0.00"),
+    )
+    tracking_code = models.CharField(max_length=64, blank=True, default="")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["id"]
+
+
+class OrderRequest(models.Model):
+    """Tracks customer return and refund requests for an order."""
+
+    class RequestType(models.TextChoices):
+        RETURN = "return", "Return"
+        REFUND = "refund", "Refund"
+
+    class RequestStatus(models.TextChoices):
+        SUBMITTED = "submitted", "Submitted"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        related_name="requests",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="order_requests",
+    )
+    request_type = models.CharField(max_length=16, choices=RequestType.choices)
+    reason = models.TextField()
+    status = models.CharField(
+        max_length=16,
+        choices=RequestStatus.choices,
+        default=RequestStatus.SUBMITTED,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)

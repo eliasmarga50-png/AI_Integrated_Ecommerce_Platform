@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { Bell, Sparkles } from "lucide-react";
 import type { SellerDashboardPayload } from "@/lib/api/dashboards";
+import { updateSellerFulfillmentApi } from "@/lib/api/cart";
 import { DashboardTable } from "@/components/dashboard/dashboard-table";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/components/marketplace/product-pricing";
 
 export function SellerAnalyticsAndOrders({ data }: { data: SellerDashboardPayload }) {
@@ -82,6 +86,29 @@ export function SellerAnalyticsAndOrders({ data }: { data: SellerDashboardPayloa
               header: "Total",
               align: "right",
               render: (o) => formatMoney(o.totalAmount, o.currency),
+            },
+            {
+              key: "fulfill",
+              header: "Fulfillment",
+              align: "right",
+              render: (o) => (
+                <div className="flex justify-end gap-1.5">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void updateSellerFulfillmentApi(o.orderNumber, "accepted")}
+                  >
+                    Accept
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void updateSellerFulfillmentApi(o.orderNumber, "dispatched")}
+                  >
+                    Dispatch
+                  </Button>
+                </div>
+              ),
             },
             { key: "createdAt", header: "Date", render: (o) => o.createdAt.slice(0, 10) },
           ]}

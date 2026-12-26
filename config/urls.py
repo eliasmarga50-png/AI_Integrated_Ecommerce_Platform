@@ -15,6 +15,23 @@ from apps.accounts.api_views import (
     PasswordRecoveryAPIView,
     RegisterAPIView,
 )
+from apps.cart.api_views import (
+    CartAddAPIView,
+    CartClearAPIView,
+    CartDetailAPIView,
+    CartRemoveAPIView,
+    CartSyncAPIView,
+    CartUpdateAPIView,
+    CouponPreviewAPIView,
+)
+from apps.orders.api_views import (
+    CheckoutAPIView,
+    OrderCancelAPIView,
+    OrderDetailAPIView,
+    OrderReceiptAPIView,
+    OrderRequestAPIView,
+    SellerFulfillmentUpdateAPIView,
+)
 from apps.dashboard.api_views import (
     AdminCategoryCreateAPIView,
     AdminDashboardAPIView,
@@ -157,6 +174,19 @@ urlpatterns = [
     path("api/v1/dashboard/admin/sellers/<str:user_id>/verify/", AdminSellerVerifyAPIView.as_view(), name="api-admin-verify-seller"),
     path("api/v1/dashboard/admin/products/<slug:slug>/moderate/", AdminProductModerateAPIView.as_view(), name="api-admin-moderate-product"),
     path("api/v1/dashboard/admin/categories/", AdminCategoryCreateAPIView.as_view(), name="api-admin-create-category"),
+    path("api/v1/cart/", CartDetailAPIView.as_view(), name="api-cart-detail"),
+    path("api/v1/cart/add/", CartAddAPIView.as_view(), name="api-cart-add"),
+    path("api/v1/cart/update/", CartUpdateAPIView.as_view(), name="api-cart-update"),
+    path("api/v1/cart/remove/", CartRemoveAPIView.as_view(), name="api-cart-remove"),
+    path("api/v1/cart/clear/", CartClearAPIView.as_view(), name="api-cart-clear"),
+    path("api/v1/cart/sync/", CartSyncAPIView.as_view(), name="api-cart-sync"),
+    path("api/v1/cart/coupon-preview/", CouponPreviewAPIView.as_view(), name="api-cart-coupon-preview"),
+    path("api/v1/orders/checkout/", CheckoutAPIView.as_view(), name="api-orders-checkout"),
+    path("api/v1/orders/<str:order_number>/", OrderDetailAPIView.as_view(), name="api-orders-detail"),
+    path("api/v1/orders/<str:order_number>/cancel/", OrderCancelAPIView.as_view(), name="api-orders-cancel"),
+    path("api/v1/orders/<str:order_number>/request/", OrderRequestAPIView.as_view(), name="api-orders-request"),
+    path("api/v1/orders/<str:order_number>/fulfillment/", SellerFulfillmentUpdateAPIView.as_view(), name="api-orders-fulfillment"),
+    path("api/v1/orders/<str:order_number>/receipt/", OrderReceiptAPIView.as_view(), name="api-orders-receipt"),
     path(
         "api/v1/homepage/",
         HomepageAPIView.as_view(),

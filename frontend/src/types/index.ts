@@ -78,6 +78,115 @@ export interface ShopDetail extends ShopSummary {
   products: Product[];
 }
 
+export interface CartItemView {
+  id: string;
+  productId: string;
+  productSlug: string;
+  productName: string;
+  imageUrl?: string | null;
+  unitPrice: number;
+  previousPrice?: number | null;
+  priceChanged: boolean;
+  quantity: number;
+  variantSku: string;
+  stock: number;
+  isAvailable: boolean;
+  subtotal: number;
+}
+
+export interface SellerCartGroup {
+  shopId: string | null;
+  shopName: string;
+  shopSlug: string | null;
+  subtotal: number;
+  items: CartItemView[];
+}
+
+export interface SavedCartItem {
+  id: string;
+  productId: string;
+  productSlug: string;
+  productName: string;
+  unitPrice: number;
+  stock: number;
+  isAvailable: boolean;
+}
+
+export interface StalePriceAlert {
+  productId: string;
+  productName: string;
+  previousPrice: number;
+  currentPrice: number;
+}
+
+export interface CartPayload {
+  totalItems: number;
+  currency: "ETB";
+  deliveryMethod: "standard" | "express" | "pickup";
+  appliedCoupon: string | null;
+  subtotal: number;
+  discountAmount: number;
+  deliveryFee: number;
+  taxAmount: number;
+  totalAmount: number;
+  sellerGroups: SellerCartGroup[];
+  savedForLater: SavedCartItem[];
+  stalePriceAlerts: StalePriceAlert[];
+}
+
+export interface SellerFulfillmentGroup {
+  id: string;
+  shopId: string | null;
+  shopName: string;
+  status: "pending" | "accepted" | "processing" | "dispatched" | "delivered" | "cancelled";
+  subtotalAmount: number;
+  deliveryFee: number;
+  trackingCode: string;
+  updatedAt: string;
+}
+
+export interface OrderRequestItem {
+  id: string;
+  requestType: "return" | "refund";
+  reason: string;
+  status: "submitted" | "approved" | "rejected";
+  createdAt: string;
+}
+
+export interface FullOrderPayload {
+  id: string;
+  orderNumber: string;
+  status: string;
+  deliveryMethod: string;
+  couponCode: string;
+  subtotalAmount: number;
+  discountAmount: number;
+  deliveryFee: number;
+  taxAmount: number;
+  totalAmount: number;
+  currency: string;
+  shippingAddress: string;
+  shippingCity: string;
+  shippingPhone: string;
+  createdAt: string;
+  updatedAt: string;
+  items: Array<{
+    id: string;
+    productId: string;
+    productName: string;
+    shopId: string | null;
+    shopName: string;
+    unitPrice: number;
+    quantity: number;
+    subtotal: number;
+    variantSku: string;
+  }>;
+  fulfillmentGroups: SellerFulfillmentGroup[];
+  requests: OrderRequestItem[];
+  receiptIssuedAt?: string;
+  customerEmail?: string;
+}
+
 export interface OrderSummary {
   id: string;
   orderNumber: string;

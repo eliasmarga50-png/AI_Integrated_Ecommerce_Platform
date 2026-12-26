@@ -45,7 +45,7 @@ def add_to_cart(request, product_id):
 
     if not product.is_available:
         return redirect(
-            "products:product_detail",
+            "products:detail",
             slug=product.slug,
         )
 
