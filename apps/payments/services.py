@@ -225,6 +225,8 @@ class PaymentService:
         details=None,
     ):
         """Create an immutable PaymentAuditEvent."""
+        if getattr(payment, "pk", None) is None:
+            return None
         return PaymentAuditEvent.objects.create(
             payment=payment,
             event_type=event_type,
