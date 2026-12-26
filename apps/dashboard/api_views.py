@@ -284,3 +284,114 @@ class SellerProductDetailAPIView(APIView):
         product = get_object_or_404(Product, slug=slug, shop__owner=request.user)
         product.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class AdminDashboardAPIView(APIView):
+    """Administrator-only platform oversight, metrics, moderation, and reporting."""
+
+    permission_classes = [IsAdminRole]
+
+    def get(self, request):
+        total_revenue = (
+            Payment.objects.filter(status=Payment.Status.COMPLETED)
+            .aggregate(total=Sum("amount"))
+            .get("total")
+            or 0
+        )
+        users = User.objects.all().order_by("-created_at")[:50]
+        shops = Shop.objects.select_related("owner").order_by("-created_at")[:50]
+        products = (
+            Product.objects.select_related("category", "shop", "shop__owner")
+            .prefetch_related("images")
+            .annotate(
+                avg_rating=Avg("reviews__rating"),
+                rev_count=Count("reviews", distinct=True),
+            )
+            .order_by("-created_at")[:50]
+        )
+        categories = Category.objects.all().order_by("name")
+        orders = Order.objects.prefetch_related("items").order_by("-created_at")[:50]
+
+        return Response(
+            {
+                "metrics": {
+                    "totalUsers": User.objects.count(),
+                    "totalSellers": User.objects.filter(role=User.Role.SELLER).count(),
+                    "totalShops": Shop.objects.count(),
+                    "totalProducts": Product.objects.count(),
+                    "totalOrders": Order.objects.count(),
+                    "totalRevenue": float(total_revenue),
+                },
+                "users": [serialize_user(u) for u in users],
+                "shops": [
+                    {
+                        **_serialize_shop(s),
+                        "ownerUsername": s.owner.username,
+                        "isActive": s.is_active,
+                    }
+                    for s in shops
+                ],
+                "products": [_serialize_product(p) for p in products],
+                "categories": [
+                    {
+                        "id": str(c.id),
+                        "name": c.name,
+                        "slug": c.slug,
+                        "description": c.description,
+                    }
+                    for c in categories
+                ],
+                "orders": [_serialize_order(o) for o in orders],
+            }
+        )
+
+
+class AdminSellerVerifyAPIView(APIView):
+    """Approve or revoke seller verification status."""
+
+    permission_classes = [IsAdminRole]
+
+    def patch(self, request, user_id: str):
+        seller = get_object_or_404(User, pk=user_id, role=User.Role.SELLER)
+        seller.is_verified = bool((request.data or {}).get("isVerified", True))
+        seller.save(update_fields=["is_verified", "updated_at"])
+        return Response(serialize_user(seller))
+
+
+class AdminProductModerateAPIView(APIView):
+    """Enable or hide a marketplace product during moderation."""
+
+    permission_classes = [IsAdminRole]
+
+    def patch(self, request, slug: str):
+        product = get_object_or_404(Product, slug=slug)
+        product.is_available = bool((request.data or {}).get("isAvailable", False))
+        product.save(update_fields=["is_available", "updated_at"])
+        return Response(_serialize_product(product))
+
+
+class AdminCategoryCreateAPIView(APIView):
+    """Create a new marketplace category."""
+
+    permission_classes = [IsAdminRole]
+
+    def post(self, request):
+        data = request.data or {}
+        name = str(data.get("name", "")).strip()
+        description = str(data.get("description", "")).strip()
+        if len(name) < 2:
+            return Response(
+                {"code": "VALIDATION_ERROR", "message": "Category name is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        slug = slugify(name)
+        if Category.objects.filter(slug=slug).exists():
+            return Response(
+                {"code": "CONFLICT", "message": "Category already exists."},
+                status=status.HTTP_409_CONFLICT,
+            )
+        cat = Category.objects.create(name=name, slug=slug, description=description)
+        return Response(
+            {"id": str(cat.id), "name": cat.name, "slug": cat.slug, "description": cat.description},
+            status=status.HTTP_201_CREATED,
+        )

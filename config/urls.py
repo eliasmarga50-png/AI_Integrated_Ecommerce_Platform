@@ -16,6 +16,10 @@ from apps.accounts.api_views import (
     RegisterAPIView,
 )
 from apps.dashboard.api_views import (
+    AdminCategoryCreateAPIView,
+    AdminDashboardAPIView,
+    AdminProductModerateAPIView,
+    AdminSellerVerifyAPIView,
     CustomerDashboardAPIView,
     CustomerOrderDetailAPIView,
     SellerDashboardAPIView,
@@ -149,6 +153,10 @@ urlpatterns = [
     path("api/v1/dashboard/seller/shop/", SellerShopAPIView.as_view(), name="api-seller-shop"),
     path("api/v1/dashboard/seller/products/", SellerProductsAPIView.as_view(), name="api-seller-products"),
     path("api/v1/dashboard/seller/products/<slug:slug>/", SellerProductDetailAPIView.as_view(), name="api-seller-product-detail"),
+    path("api/v1/dashboard/admin/", AdminDashboardAPIView.as_view(), name="api-admin-dashboard"),
+    path("api/v1/dashboard/admin/sellers/<str:user_id>/verify/", AdminSellerVerifyAPIView.as_view(), name="api-admin-verify-seller"),
+    path("api/v1/dashboard/admin/products/<slug:slug>/moderate/", AdminProductModerateAPIView.as_view(), name="api-admin-moderate-product"),
+    path("api/v1/dashboard/admin/categories/", AdminCategoryCreateAPIView.as_view(), name="api-admin-create-category"),
     path(
         "api/v1/homepage/",
         HomepageAPIView.as_view(),
