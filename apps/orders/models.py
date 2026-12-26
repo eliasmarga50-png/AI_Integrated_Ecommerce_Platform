@@ -28,14 +28,49 @@ class Order(models.Model):
     )
 
     order_number = models.CharField(
-        max_length=20,
+        max_length=32,
         unique=True,
+    )
+
+    idempotency_key = models.CharField(
+        max_length=64,
+        unique=True,
+        null=True,
+        blank=True,
     )
 
     status = models.CharField(
         max_length=20,
         choices=Status.choices,
         default=Status.PENDING,
+    )
+
+    subtotal_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        validators=[MinValueValidator(Decimal("0.00"))],
+    )
+
+    discount_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        validators=[MinValueValidator(Decimal("0.00"))],
+    )
+
+    delivery_fee = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        validators=[MinValueValidator(Decimal("0.00"))],
+    )
+
+    tax_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        validators=[MinValueValidator(Decimal("0.00"))],
     )
 
     total_amount = models.DecimalField(
@@ -45,6 +80,17 @@ class Order(models.Model):
         validators=[
             MinValueValidator(Decimal("0.00")),
         ],
+    )
+
+    delivery_method = models.CharField(
+        max_length=32,
+        default="standard",
+    )
+
+    coupon_code = models.CharField(
+        max_length=32,
+        blank=True,
+        default="",
     )
     
     currency=models.CharField(
