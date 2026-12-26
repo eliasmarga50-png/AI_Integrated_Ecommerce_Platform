@@ -18,6 +18,8 @@ from django.shortcuts import (
 )
 
 from django.conf import settings
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_exempt
 
 from django.views import View
 from django.views.generic import (
@@ -129,6 +131,9 @@ class PaymentCheckoutView(
     and redirect the customer to the gateway
     checkout page when available.
     """
+
+    def get(self, request, payment_id):
+        return self.post(request, payment_id)
 
     def post(self, request, payment_id):
         payment = get_object_or_404(
@@ -318,6 +323,7 @@ class PaymentRefundView(
         return JsonResponse(result)
 
 
+@method_decorator(csrf_exempt, name="dispatch")
 class PaymentWebhookView(View):
     """
     Receive payment gateway webhooks.
