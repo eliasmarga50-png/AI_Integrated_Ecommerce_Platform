@@ -15,7 +15,15 @@ from apps.accounts.api_views import (
     PasswordRecoveryAPIView,
     RegisterAPIView,
 )
-from apps.cart.api_views import CartDetailAPIView
+from apps.cart.api_views import (
+    CartAddAPIView,
+    CartClearAPIView,
+    CartDetailAPIView,
+    CartRemoveAPIView,
+    CartSyncAPIView,
+    CartUpdateAPIView,
+    CouponPreviewAPIView,
+)
 from apps.dashboard.api_views import (
     AdminCategoryCreateAPIView,
     AdminDashboardAPIView,
@@ -159,6 +167,12 @@ urlpatterns = [
     path("api/v1/dashboard/admin/products/<slug:slug>/moderate/", AdminProductModerateAPIView.as_view(), name="api-admin-moderate-product"),
     path("api/v1/dashboard/admin/categories/", AdminCategoryCreateAPIView.as_view(), name="api-admin-create-category"),
     path("api/v1/cart/", CartDetailAPIView.as_view(), name="api-cart-detail"),
+    path("api/v1/cart/add/", CartAddAPIView.as_view(), name="api-cart-add"),
+    path("api/v1/cart/update/", CartUpdateAPIView.as_view(), name="api-cart-update"),
+    path("api/v1/cart/remove/", CartRemoveAPIView.as_view(), name="api-cart-remove"),
+    path("api/v1/cart/clear/", CartClearAPIView.as_view(), name="api-cart-clear"),
+    path("api/v1/cart/sync/", CartSyncAPIView.as_view(), name="api-cart-sync"),
+    path("api/v1/cart/coupon-preview/", CouponPreviewAPIView.as_view(), name="api-cart-coupon-preview"),
     path(
         "api/v1/homepage/",
         HomepageAPIView.as_view(),

@@ -168,3 +168,171 @@ class CartDetailAPIView(APIView):
         delivery_method = request.query_params.get("delivery_method", "standard")
         coupon_code = request.query_params.get("coupon", "")
         return Response(serialize_cart_payload(cart, delivery_method, coupon_code))
+
+
+class CartAddAPIView(APIView):
+    """Add a product to cart with availability, variant, and stock validation."""
+
+    permission_classes = [IsAuthenticated]
+
+    @transaction.atomic
+    def post(self, request):
+        data = request.data or {}
+        product_id = data.get("productId")
+        quantity = int(data.get("quantity", 1))
+        variant_sku = str(data.get("variantSku", "")).strip()
+
+        if quantity <= 0:
+            return Response(
+                {"code": "VALIDATION_ERROR", "message": "Quantity must be at least 1."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        product = get_object_or_404(Product.objects.select_for_update(), pk=product_id)
+        if not product.is_available or product.stock <= 0:
+            return Response(
+                {"code": "OUT_OF_STOCK", "message": "This product is currently unavailable."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        cart, _ = Cart.objects.get_or_create(owner=request.user)
+        item, created = CartItem.objects.select_for_update().get_or_create(
+            cart=cart,
+            product=product,
+            defaults={
+                "quantity": quantity,
+                "unit_price_snapshot": product.price,
+                "variant_sku": variant_sku,
+                "saved_for_later": False,
+            },
+        )
+        new_qty = quantity if created else (quantity if item.saved_for_later else item.quantity + quantity)
+        if new_qty > product.stock:
+            return Response(
+                {
+                    "code": "INSUFFICIENT_STOCK",
+                    "message": f"Only {product.stock} unit(s) available for {product.name}.",
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        item.quantity = new_qty
+        item.unit_price_snapshot = product.price
+        item.variant_sku = variant_sku or item.variant_sku
+        item.saved_for_later = False
+        item.save()
+        return Response(serialize_cart_payload(cart), status=status.HTTP_200_OK)
+
+
+class CartUpdateAPIView(APIView):
+    """Update cart item quantity or save-for-later flag with stock validation."""
+
+    permission_classes = [IsAuthenticated]
+
+    @transaction.atomic
+    def patch(self, request):
+        data = request.data or {}
+        product_id = data.get("productId")
+        cart, _ = Cart.objects.get_or_create(owner=request.user)
+        item = get_object_or_404(
+            CartItem.objects.select_for_update(), cart=cart, product_id=product_id
+        )
+
+        if "savedForLater" in data:
+            item.saved_for_later = bool(data["savedForLater"])
+            item.save(update_fields=["saved_for_later", "updated_at"])
+            return Response(serialize_cart_payload(cart))
+
+        quantity = int(data.get("quantity", item.quantity))
+        if quantity <= 0:
+            item.delete()
+            return Response(serialize_cart_payload(cart))
+
+        product = Product.objects.select_for_update().get(pk=item.product_id)
+        if not product.is_available or quantity > product.stock:
+            return Response(
+                {
+                    "code": "INSUFFICIENT_STOCK",
+                    "message": f"Only {product.stock} unit(s) available.",
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        item.quantity = quantity
+        item.unit_price_snapshot = product.price
+        item.save(update_fields=["quantity", "unit_price_snapshot", "updated_at"])
+        return Response(serialize_cart_payload(cart))
+
+
+class CartRemoveAPIView(APIView):
+    """Remove an item from the authenticated user's cart."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        product_id = (request.data or {}).get("productId")
+        cart, _ = Cart.objects.get_or_create(owner=request.user)
+        CartItem.objects.filter(cart=cart, product_id=product_id).delete()
+        return Response(serialize_cart_payload(cart))
+
+
+class CartClearAPIView(APIView):
+    """Clear all active items from the authenticated user's cart."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        cart, _ = Cart.objects.get_or_create(owner=request.user)
+        cart.items.filter(saved_for_later=False).delete()
+        return Response(serialize_cart_payload(cart))
+
+
+class CartSyncAPIView(APIView):
+    """Merge guest cart items into the authenticated customer's persistent cart."""
+
+    permission_classes = [IsAuthenticated]
+
+    @transaction.atomic
+    def post(self, request):
+        items = (request.data or {}).get("items", [])
+        cart, _ = Cart.objects.get_or_create(owner=request.user)
+        for entry in items:
+            pid = entry.get("productId")
+            qty = max(1, int(entry.get("quantity", 1)))
+            sku = str(entry.get("variantSku", "")).strip()
+            product = Product.objects.filter(pk=pid, is_available=True, stock__gt=0).first()
+            if not product:
+                continue
+            item, created = CartItem.objects.select_for_update().get_or_create(
+                cart=cart,
+                product=product,
+                defaults={
+                    "quantity": min(qty, product.stock),
+                    "unit_price_snapshot": product.price,
+                    "variant_sku": sku,
+                },
+            )
+            if not created:
+                item.quantity = min(item.quantity + qty, product.stock)
+                item.unit_price_snapshot = product.price
+                item.save(update_fields=["quantity", "unit_price_snapshot", "updated_at"])
+        return Response(serialize_cart_payload(cart))
+
+
+class CouponPreviewAPIView(APIView):
+    """Server-side coupon preview without mutating orders."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        data = request.data or {}
+        coupon = str(data.get("couponCode", "")).strip()
+        delivery_method = str(data.get("deliveryMethod", "standard")).strip()
+        cart, _ = Cart.objects.get_or_create(owner=request.user)
+        payload = serialize_cart_payload(cart, delivery_method=delivery_method, coupon_code=coupon)
+        if coupon and not payload["appliedCoupon"]:
+            return Response(
+                {"code": "INVALID_COUPON", "message": "Coupon code is invalid or expired."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response(payload)
