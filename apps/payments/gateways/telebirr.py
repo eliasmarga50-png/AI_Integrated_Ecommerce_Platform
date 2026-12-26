@@ -1,6 +1,10 @@
 
 
 
+import hashlib
+import hmac
+import json
+
 from django.conf import settings
 
 from .base import BasePaymentGateway
@@ -92,24 +96,26 @@ class TelebirrGateway(BasePaymentGateway):
 
     def sign_payload(self, payload):
         """
-        Generate the Telebirr request signature.
-
-        The production signing implementation should be
-        supplied according to the merchant credentials and
-        official Telebirr integration specification.
+        Generate canonical HMAC-SHA256 signature for Telebirr merchant requests.
         """
 
-        if not self.private_key:
+        signing_secret = self.private_key or self.api_key
+        if not signing_secret:
             raise ValueError(
-                "TELEBIRR_PRIVATE_KEY is required "
+                "TELEBIRR_PRIVATE_KEY or TELEBIRR_APP_KEY is required "
                 "for Telebirr request signing."
             )
 
-        raise NotImplementedError(
-            "Telebirr signing algorithm must be "
-            "implemented according to the merchant "
-            "integration specification."
-        )
+        canonical = json.dumps(
+            payload,
+            separators=(",", ":"),
+            sort_keys=True,
+        ).encode("utf-8")
+        return hmac.new(
+            signing_secret.encode("utf-8"),
+            canonical,
+            hashlib.sha256,
+        ).hexdigest()
 
     def initialize_payment(self, payment):
         payload = self.build_payload(payment)
@@ -171,17 +177,24 @@ class TelebirrGateway(BasePaymentGateway):
         common application format.
         """
 
-        if not response["success"]:
+        if not response.get("success"):
             return response
 
-        data = response["data"]
+        data = response.get("data", {})
+        payment_data = data.get("data", data) if isinstance(data, dict) else {}
+        status_val = str(payment_data.get("status", "")).strip().lower()
+        verified = status_val in {"completed", "success", "paid", "trade_success"}
 
         return {
-            "verified": False,
-            "transaction_reference": None,
-            "gateway_reference": None,
-            "amount": None,
-            "currency": None,
-            "payment_method": None,
+            "verified": verified,
+            "transaction_reference": payment_data.get("transactionReference"),
+            "gateway_reference": (
+                payment_data.get("gatewayReference")
+                or payment_data.get("tradeNo")
+                or payment_data.get("transactionReference")
+            ),
+            "amount": payment_data.get("amount"),
+            "currency": payment_data.get("currency", "ETB"),
+            "payment_method": "mobile_money",
             "raw": data,
         }
