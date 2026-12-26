@@ -96,8 +96,10 @@ class RegisterAPIView(APIView):
             role=role,
             first_name=first_name,
             last_name=last_name,
-            phone_number=phone_number,
         )
+        if phone_number:
+            user.phone_number = phone_number[:20]
+            user.save(update_fields=["phone_number", "updated_at"])
         login(request, user)
         tokens = _issue_tokens(user)
         return Response(
