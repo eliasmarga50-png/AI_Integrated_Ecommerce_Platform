@@ -72,8 +72,40 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [isAuthenticated]);
 
   useEffect(() => {
-    void refreshCart().catch(() => undefined);
-  }, [refreshCart]);
+    let active = true;
+    if (!isAuthenticated) {
+      return () => {
+        active = false;
+      };
+    }
+    const guestItems = readGuestCart();
+    const request =
+      guestItems.length > 0
+        ? syncGuestCartApi(
+            guestItems.map((i) => ({
+              productId: i.productId,
+              quantity: i.quantity,
+              variantSku: i.variantSku,
+            }))
+          ).then((synced) => {
+            clearGuestCart();
+            return synced;
+          })
+        : fetchCart();
+
+    request
+      .then((next) => {
+        if (active) {
+          setCart(next);
+          setGuestCount(0);
+        }
+      })
+      .catch(() => undefined);
+
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated]);
 
   const addItem = useCallback(
     async (product: Product, quantity: number = 1, variantSku: string = "") => {

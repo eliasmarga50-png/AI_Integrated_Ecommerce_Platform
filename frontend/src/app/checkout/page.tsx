@@ -24,7 +24,16 @@ import Link from "next/link";
 export default function CheckoutPage() {
   const router = useRouter();
   const { refreshCart } = useCart();
-  const idempotencyKeyRef = useRef(`chk-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
+  const idempotencyKeyRef = useRef<string>("");
+
+  useEffect(() => {
+    if (!idempotencyKeyRef.current) {
+      idempotencyKeyRef.current =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? `chk-${crypto.randomUUID()}`
+          : "chk-client-session";
+    }
+  }, []);
 
   const [address, setAddress] = useState<ShippingAddressState>({
     shippingAddress: "",
