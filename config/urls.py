@@ -18,6 +18,10 @@ from apps.accounts.api_views import (
 from apps.dashboard.api_views import (
     CustomerDashboardAPIView,
     CustomerOrderDetailAPIView,
+    SellerDashboardAPIView,
+    SellerProductDetailAPIView,
+    SellerProductsAPIView,
+    SellerShopAPIView,
 )
 from apps.products.api_views import (
     CategoryListAPIView,
@@ -141,6 +145,10 @@ urlpatterns = [
     path("api/v1/auth/password-recovery/", PasswordRecoveryAPIView.as_view(), name="api-auth-recovery"),
     path("api/v1/dashboard/customer/", CustomerDashboardAPIView.as_view(), name="api-customer-dashboard"),
     path("api/v1/dashboard/customer/orders/<str:order_number>/", CustomerOrderDetailAPIView.as_view(), name="api-customer-order-detail"),
+    path("api/v1/dashboard/seller/", SellerDashboardAPIView.as_view(), name="api-seller-dashboard"),
+    path("api/v1/dashboard/seller/shop/", SellerShopAPIView.as_view(), name="api-seller-shop"),
+    path("api/v1/dashboard/seller/products/", SellerProductsAPIView.as_view(), name="api-seller-products"),
+    path("api/v1/dashboard/seller/products/<slug:slug>/", SellerProductDetailAPIView.as_view(), name="api-seller-product-detail"),
     path(
         "api/v1/homepage/",
         HomepageAPIView.as_view(),
