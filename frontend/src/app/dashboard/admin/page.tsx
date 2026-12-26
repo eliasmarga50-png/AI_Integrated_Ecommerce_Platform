@@ -12,6 +12,7 @@ import { getUserFriendlyErrorMessage } from "@/lib/api/errors";
 import { ProtectedRoute } from "@/lib/auth/protected-route";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { DashboardTable } from "@/components/dashboard/dashboard-table";
+import { AdminPaymentOversight } from "@/components/dashboard/admin/payment-oversight";
 import { formatMoney } from "@/components/marketplace/product-pricing";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -220,6 +221,8 @@ export default function AdminDashboardPage() {
                 ]}
               />
             </section>
+
+            <AdminPaymentOversight />
           </div>
         )}
       </main>
