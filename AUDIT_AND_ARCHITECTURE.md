@@ -218,3 +218,22 @@
 
 ## 14. Next Action
 Review & merge `cart_checkout_orders` → `main` (or proceed on branch) for **Phase 9 — AI Shopping Assistant and Intelligent Search**.
+
+---
+
+## Phase 9 — AI Shopping Assistant and Intelligent Search (Completed)
+
+- **Branch:** `shopping_assistant_and_search`
+- **Backend (`apps/ai/`):**
+  - Fixed provider dependency injection (`AIService`), added `AIUsageLog` and `ProductEmbedding` models + migration `0002`, and made `RecommendationLog.user` nullable for anonymous visitors.
+  - Added provider timeouts/retries (`apps/ai/providers.py`), usage limits/cost estimation (`apps/ai/usage.py`), prompt-injection guard & PII redaction (`apps/ai/safety.py`), catalog RAG & budget/comparison intent parsing (`apps/ai/rag.py`), and deterministic text embeddings (`apps/ai/embeddings.py`).
+  - Implemented grounded `ChatbotEngine` (`apps/ai/chatbot.py`) with anonymous session policy and provider-failure fallback.
+  - Implemented semantic search, hybrid ranking, and query suggestions (`apps/ai/search.py`), grounded similar/complementary/trending/explained recommendations (`apps/ai/recommendation.py`), and Pillow-validated visual product search (`apps/ai/visual_search.py`).
+  - Exposed DRF endpoints in `apps/ai/api_views.py` and `config/urls.py`: `/api/v1/ai/chat/`, `/api/v1/ai/chat/history/`, `/api/v1/ai/search/`, `/api/v1/ai/recommendations/`, `/api/v1/ai/visual-search/`, `/api/v1/ai/summary/<slug>/`.
+- **Frontend (`frontend/`):**
+  - Added typed AI interfaces and client functions (`frontend/src/types/index.ts`, `frontend/src/lib/api/config.ts`, `frontend/src/lib/api/ai.ts`).
+  - Built `ChatAssistant`, `VisualSearchPanel`, `RecommendationsStrip`, `ProductAiSummary`, and `/ai/assistant` page, plus wired AI summaries and alternative recommendations into `ProductDetailView`.
+- **Verification:**
+  - Backend: `python manage.py test apps.ai --verbosity=1` → **75/75 tests passed**.
+  - Frontend: `npm test` → **7 test files / 27 tests passed**; `npm run lint` → **0 errors**; `npm run typecheck` → **0 errors**; `npm run build` → **31/31 routes built**.
+- **Next:** Review & merge `shopping_assistant_and_search` → `main` for **Phase 10 — AI Seller Copilot and Admin Analytics**.
