@@ -46,10 +46,11 @@ def record_ai_usage(
 ) -> AIUsageLog:
     """Persist an AI usage & cost monitoring record."""
     safe_user = user if (user is not None and getattr(user, "is_authenticated", False)) else None
+    provider_label = provider if isinstance(provider, str) else "custom"
     return AIUsageLog.objects.create(
         user=safe_user,
-        feature=feature[:64],
-        provider=provider[:64],
+        feature=str(feature)[:64],
+        provider=provider_label[:64],
         tokens_used=max(0, int(tokens_used)),
         estimated_cost_usd=estimate_cost_usd(tokens_used),
         latency_ms=max(0.0, float(latency_ms)),
