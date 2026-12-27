@@ -30,8 +30,11 @@ export const API_ENDPOINTS = {
   },
   ai: {
     chat: "/ai/chat/",
+    chatHistory: "/ai/chat/history/",
     search: "/ai/search/",
     recommendations: "/ai/recommendations/",
+    visualSearch: "/ai/visual-search/",
+    summary: "/ai/summary/",
   },
 } as const;
 

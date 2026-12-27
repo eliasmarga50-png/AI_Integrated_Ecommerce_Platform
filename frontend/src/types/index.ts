@@ -256,3 +256,80 @@ export interface PaginatedResponse<T> {
   pageSize: number;
   totalPages: number;
 }
+
+export interface AiVerifiedProductCard {
+  id: number;
+  name: string;
+  slug: string;
+  price: string;
+  stock: number;
+  inStock: boolean;
+  category: string;
+  shop: string;
+  shopSlug: string;
+  image: string | null;
+  url: string;
+}
+
+export interface AiChatMessage {
+  id?: number;
+  role: "user" | "assistant";
+  content: string;
+  createdAt?: string;
+  products?: AiVerifiedProductCard[];
+  intent?: string;
+}
+
+export interface AiChatResponse {
+  reply: string;
+  sessionId: string | null;
+  products: AiVerifiedProductCard[];
+  intent: string;
+  grounded: boolean;
+}
+
+export interface AiChatHistoryResponse {
+  sessionId: string | null;
+  messages: AiChatMessage[];
+}
+
+export interface AiSearchResponse {
+  query: string;
+  results: AiVerifiedProductCard[];
+  suggestions: string[];
+}
+
+export interface AiRecommendationItem {
+  product: AiVerifiedProductCard;
+  strategy: string;
+  reason: string;
+}
+
+export interface AiRecommendationsResponse {
+  items: AiRecommendationItem[];
+}
+
+export interface VisualSearchResultItem extends AiVerifiedProductCard {
+  similarityScore: number;
+}
+
+export interface VisualSearchResponse {
+  format: string;
+  features: {
+    width: number;
+    height: number;
+    aspectRatio: number;
+    dominantColor: string;
+    keywords: string[];
+  };
+  results: VisualSearchResultItem[];
+}
+
+export interface AiProductSummary {
+  product: AiVerifiedProductCard;
+  summary: string;
+  highlights: string[];
+  reviewCount: number;
+  averageRating: number | null;
+  grounded: boolean;
+}
