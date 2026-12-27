@@ -1,12 +1,12 @@
 
 
 
-from django.test import SimpleTestCase
+from django.test import TestCase
 
 from apps.ai.search import SearchEngine
 
 
-class SearchEngineTests(SimpleTestCase):
+class SearchEngineTests(TestCase):
 
     def setUp(self):
         self.engine = SearchEngine()
