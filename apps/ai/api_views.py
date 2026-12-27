@@ -17,7 +17,8 @@ from .chatbot import ChatbotEngine
 from .models import AIChatSession
 from .rag import serialize_verified_product_card
 from .recommendation import RecommendationEngine
-from .safety import PromptInjectionError
+from .safety import PromptInjectionError, sanitize_ai_input
+from .services import AIService
 from .search import SearchEngine
 from .visual_search import (
     VisualSearchValidationError,
@@ -36,38 +37,37 @@ class AIChatAPIView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        session_id = request.data.get("sessionId") or request.data.get("session_id")
-        if session_id is not None:
-            try:
-                session_id = int(session_id)
-            except (TypeError, ValueError):
-                return Response(
-                    {"detail": "Invalid sessionId."},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
+        raw_session_id = request.data.get("sessionId") or request.data.get("session_id")
+        session_id = str(raw_session_id).strip() if raw_session_id is not None else None
 
         user = request.user if request.user.is_authenticated else None
-        engine = ChatbotEngine()
 
         try:
-            chat_response = engine.chat(
-                message=message,
-                user=user,
-                session_id=session_id,
-            )
+            sanitize_ai_input(message)
         except PromptInjectionError as exc:
             return Response(
                 {"detail": str(exc)},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        session = None
+        if session_id and user is not None:
+            session = AIChatSession.objects.filter(id=session_id, user=user).first()
+
+        engine = AIService().chatbot
+        chat_response = engine.reply(
+            user=user,
+            message=message,
+            session=session,
+        )
+
         return Response(
             {
-                "reply": chat_response.text,
-                "sessionId": chat_response.session_id,
-                "products": chat_response.products,
-                "intent": chat_response.intent,
-                "grounded": chat_response.grounded,
+                "reply": chat_response.message,
+                "sessionId": str(chat_response.session_id) if chat_response.session_id else None,
+                "products": chat_response.verified_products,
+                "intent": "comparison" if chat_response.comparison_mode else "discovery",
+                "grounded": True,
             },
             status=status.HTTP_200_OK,
         )
@@ -81,13 +81,7 @@ class AIChatHistoryAPIView(APIView):
         queryset = AIChatSession.objects.filter(user=request.user).order_by("-updated_at")
 
         if session_id:
-            try:
-                session = queryset.filter(id=int(session_id)).first()
-            except (TypeError, ValueError):
-                return Response(
-                    {"detail": "Invalid sessionId."},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
+            session = queryset.filter(id=session_id).first()
         else:
             session = queryset.first()
 
@@ -98,12 +92,12 @@ class AIChatHistoryAPIView(APIView):
             {
                 "id": msg.id,
                 "role": msg.role,
-                "content": msg.content,
+                "content": msg.message,
                 "createdAt": msg.created_at.isoformat(),
             }
             for msg in session.messages.order_by("created_at")
         ]
-        return Response({"sessionId": session.id, "messages": messages})
+        return Response({"sessionId": str(session.id), "messages": messages})
 
 
 class AISearchAPIView(APIView):
