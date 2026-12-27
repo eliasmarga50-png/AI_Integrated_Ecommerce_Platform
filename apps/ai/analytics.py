@@ -8,7 +8,8 @@ Responsible for collecting AI events and generating
 business insights.
 """
 
-from .models import AIAnalyticsLog
+from django.db.models import Count
+
 from .models import (
     AIAnalyticsLog,
     AIChatSession,
