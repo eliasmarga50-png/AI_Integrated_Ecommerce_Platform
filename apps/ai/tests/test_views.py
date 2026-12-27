@@ -95,9 +95,18 @@ class AIViewsTests(TestCase):
         response = self.client.get(
             reverse("ai:analytics")
         )
-
         self.assertEqual(
             response.status_code,
+            403,
+        )
+
+        self.user.is_staff = True
+        self.user.save(update_fields=["is_staff"])
+        admin_response = self.client.get(
+            reverse("ai:analytics")
+        )
+        self.assertEqual(
+            admin_response.status_code,
             200,
         )
 
