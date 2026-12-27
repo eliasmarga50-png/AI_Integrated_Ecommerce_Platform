@@ -113,7 +113,7 @@ def search(request):
         {
             "success": True,
             "query": query,
-            "results": results,
+            "results": [serialize_product(p) for p in results],
         }
     )
 
@@ -135,7 +135,7 @@ def recommendations(request):
     return JsonResponse(
         {
             "success": True,
-            "recommendations": products,
+            "recommendations": [serialize_product(p) for p in products],
         }
     )
 
@@ -190,8 +190,14 @@ def sentiment(request):
 @require_GET
 def analytics(request):
     """
-    AI dashboard analytics.
+    AI dashboard analytics (admin/staff only).
     """
+    if not (request.user.is_staff or request.user.is_superuser or request.user.is_admin()):
+        return JsonResponse(
+            {"success": False, "error": "Administrator permissions required."},
+            status=403,
+        )
+
     dashboard = ai_service.analytics.dashboard()
 
     return JsonResponse(

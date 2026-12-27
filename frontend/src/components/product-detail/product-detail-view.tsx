@@ -20,6 +20,8 @@ import { ProductSpecifications } from "@/components/product-detail/product-speci
 import { ProductReviewsAndQA } from "@/components/product-detail/product-reviews-qa";
 import { RelatedProductsSection } from "@/components/product-detail/related-products-section";
 import { ProductShareButton } from "@/components/product-detail/product-share-button";
+import { ProductAiSummary } from "@/components/ai/product-ai-summary";
+import { RecommendationsStrip } from "@/components/ai/recommendations-strip";
 import { ErrorState } from "@/components/feedback/error-state";
 import { Skeleton } from "@/components/feedback/skeleton";
 
@@ -134,6 +136,8 @@ export function ProductDetailView({ slug, initialProduct = null }: ProductDetail
         </div>
       </div>
 
+      <ProductAiSummary slug={product.slug} />
+
       <ProductSpecifications
         attributes={product.attributes}
         brand={product.brand}
@@ -144,6 +148,12 @@ export function ProductDetailView({ slug, initialProduct = null }: ProductDetail
         reviews={product.reviews}
         averageRating={product.averageRating}
         reviewCount={product.reviewCount}
+      />
+
+      <RecommendationsStrip
+        productSlug={product.slug}
+        title="AI-Recommended Alternatives"
+        limit={4}
       />
 
       <RelatedProductsSection

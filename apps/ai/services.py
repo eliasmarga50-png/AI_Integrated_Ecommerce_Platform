@@ -31,7 +31,9 @@ class AIService:
 
     def __init__(self, provider=None):
         self.provider = (
-             GeminiProvider.from_settings()
+            provider
+            if provider is not None
+            else GeminiProvider.from_settings()
         )
         
         self.chatbot = ChatbotEngine(

@@ -98,6 +98,8 @@ class RecommendationLog(TimestampMixin):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
+        null=True,
+        blank=True,
         related_name="recommendation_logs",
     )
 
@@ -207,5 +209,39 @@ class AIAnalyticsLog(TimestampMixin):
 
     def __str__(self):
         return self.event
+
+
+class AIUsageLog(TimestampMixin):
+    """Tracks AI feature usage, token counts, latency, and estimated cost."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="ai_usage_logs",
+    )
+    feature = models.CharField(max_length=64)
+    provider = models.CharField(max_length=64, default="gemini")
+    tokens_used = models.PositiveIntegerField(default=0)
+    estimated_cost_usd = models.DecimalField(max_digits=10, decimal_places=6, default=0)
+    latency_ms = models.FloatField(default=0.0)
+    succeeded = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class ProductEmbedding(TimestampMixin):
+    """Stores normalized text & attribute embeddings for semantic/hybrid product search."""
+
+    product = models.OneToOneField(
+        "products.Product",
+        on_delete=models.CASCADE,
+        related_name="ai_embedding",
+    )
+    vector = models.JSONField(default=list)
+    keywords = models.JSONField(default=list)
+    source_text = models.TextField(blank=True, default="")
 
 

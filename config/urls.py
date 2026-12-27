@@ -15,6 +15,14 @@ from apps.accounts.api_views import (
     PasswordRecoveryAPIView,
     RegisterAPIView,
 )
+from apps.ai.api_views import (
+    AIChatAPIView,
+    AIChatHistoryAPIView,
+    AIProductSummaryAPIView,
+    AIRecommendationsAPIView,
+    AISearchAPIView,
+    AIVisualSearchAPIView,
+)
 from apps.cart.api_views import (
     CartAddAPIView,
     CartClearAPIView,
@@ -240,6 +248,12 @@ urlpatterns = [
         ShopDetailAPIView.as_view(),
         name="api-shop-detail",
     ),
+    path("api/v1/ai/chat/", AIChatAPIView.as_view(), name="api-ai-chat"),
+    path("api/v1/ai/chat/history/", AIChatHistoryAPIView.as_view(), name="api-ai-chat-history"),
+    path("api/v1/ai/search/", AISearchAPIView.as_view(), name="api-ai-search"),
+    path("api/v1/ai/recommendations/", AIRecommendationsAPIView.as_view(), name="api-ai-recommendations"),
+    path("api/v1/ai/visual-search/", AIVisualSearchAPIView.as_view(), name="api-ai-visual-search"),
+    path("api/v1/ai/summary/<slug:slug>/", AIProductSummaryAPIView.as_view(), name="api-ai-summary"),
 
     # HOME
     path(
