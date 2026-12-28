@@ -471,3 +471,63 @@ export interface AdminModerationItem {
   aiFlags: string[];
   requiresHumanApproval: boolean;
 }
+
+export interface LoyaltySummaryResponse {
+  pointsBalance: number;
+  lifetimeEarned: number;
+  transactions: Array<{
+    id: number;
+    type: "earn" | "redeem";
+    points: number;
+    reason: string;
+    createdAt: string;
+  }>;
+}
+
+export interface ReferralSummaryResponse {
+  code: string;
+  redemptionsCount: number;
+}
+
+export interface NotificationItem {
+  id: number;
+  title: string;
+  message: string;
+  category: string;
+  linkUrl: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface UserLocalizationPreferences {
+  language: "en" | "om" | "am";
+  currency: string;
+  preferredCity: string;
+  marketingEmailConsent: boolean;
+  marketingSmsConsent: boolean;
+}
+
+export interface ProductQuestionItem {
+  id: number;
+  question: string;
+  askedBy: string;
+  answer: string;
+  answeredBy: string | null;
+  answeredAt: string | null;
+  createdAt: string;
+}
+
+export interface SupportTicketItem {
+  id: number;
+  subject: string;
+  category: string;
+  orderNumber: string;
+  status: "open" | "in_progress" | "resolved" | "closed";
+  createdAt: string;
+  messages: Array<{
+    id: number;
+    sender: string;
+    body: string;
+    createdAt: string;
+  }>;
+}
