@@ -255,3 +255,21 @@ Review & merge `cart_checkout_orders` → `main` (or proceed on branch) for **Ph
   - Backend: `python manage.py test apps.ai --verbosity=1` → **81/81 tests passed**.
   - Frontend: `npm test` → **8 test files / 29 tests passed**; `npm run lint` → **0 errors**; `npm run typecheck` → **0 errors**; `npm run build` → **31/31 routes built**.
 - **Next:** Review & merge `ai_seller` → `main` for **Phase 11 — Advanced Marketplace Features and Localization**.
+
+---
+
+## Marketplace Engagement, Promotions, Support, and Localization (Completed)
+
+- **Branch:** `advanced_marketplace`
+- **Backend (`apps/engagement/`, `apps/cart/`, `config/`):**
+  - Created `apps/engagement` with models and migrations for `WishlistItem`, `ShopFollower`, `UserPreference`, `Coupon`, `CouponRedemption`, `Promotion`, `FlashSaleItem`, `LoyaltyAccount`, `LoyaltyTransaction`, `ReferralCode`, `ReferralRedemption`, `Notification`, `NotificationPreference`, `PriceDropWatch`, `BackInStockWatch`, `ProductQuestion`, `ReviewHelpfulVote`, `SellerReviewResponse`, `SupportTicket`, and `TicketMessage`.
+  - Implemented server-side coupon, promotion, and concurrency-safe flash-sale validation (`apps/engagement/promotions_service.py`) integrated with `apps/cart/api_views.py`.
+  - Implemented loyalty point ledgers and referral abuse prevention (`apps/engagement/loyalty_service.py`).
+  - Implemented notification dispatch, configurable email/SMS templates, and back-in-stock / price-drop triggers (`apps/engagement/notifications_service.py`).
+  - Exposed REST endpoints in `apps/engagement/community_views.py`, `promotions_views.py`, `support_views.py`, and `config/urls.py`.
+- **Frontend (`frontend/`):**
+  - Added English (`en`), Afaan Oromo (`om`), and Amharic (`am`) localization dictionaries, ETB currency formatting, `I18nProvider`, and `LanguageSwitcher`.
+  - Built `NotificationBell`, `LoyaltyReferralPanel`, `SupportTicketsPanel`, `ProductQaSection`, and `ShopFollowButton` across `/profile`, `/support`, and product details.
+- **Verification:**
+  - Backend: `python manage.py test apps.engagement --verbosity=1` → **7/7 tests passed**.
+  - Frontend: `npm test` → **9 test files / 33 tests passed**; `npm run lint` → **0 errors**; `npm run typecheck` → **0 errors**; `npm run build` → **31/31 routes built**.
