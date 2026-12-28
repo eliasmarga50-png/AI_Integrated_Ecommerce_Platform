@@ -223,3 +223,70 @@ class FlashSaleItem(models.Model):
     @property
     def remaining_stock(self) -> int:
         return max(0, self.allocated_stock - self.sold_count)
+
+
+class LoyaltyAccount(models.Model):
+    """Customer loyalty point balance."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="loyalty_account",
+    )
+    points_balance = models.PositiveIntegerField(default=0)
+    lifetime_earned = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return f"{self.user} ({self.points_balance} pts)"
+
+
+class LoyaltyTransaction(models.Model):
+    """Immutable audit trail for earned and redeemed loyalty points."""
+
+    class Type(models.TextChoices):
+        EARN = "earn", "Earned"
+        REDEEM = "redeem", "Redeemed"
+
+    account = models.ForeignKey(
+        LoyaltyAccount,
+        on_delete=models.CASCADE,
+        related_name="transactions",
+    )
+    tx_type = models.CharField(max_length=12, choices=Type.choices)
+    points = models.PositiveIntegerField()
+    reason = models.CharField(max_length=180)
+    reference = models.CharField(max_length=64, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class ReferralCode(models.Model):
+    """Unique referral code owned by a marketplace user."""
+
+    owner = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="referral_code",
+    )
+    code = models.CharField(max_length=24, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return self.code
+
+
+class ReferralRedemption(models.Model):
+    """Tracks one-time referral redemption per referred user to prevent abuse."""
+
+    referral_code = models.ForeignKey(
+        ReferralCode,
+        on_delete=models.CASCADE,
+        related_name="redemptions",
+    )
+    referred_user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="referred_by_record",
+    )
+    bonus_awarded_points = models.PositiveIntegerField(default=100)
+    redeemed_at = models.DateTimeField(auto_now_add=True)
