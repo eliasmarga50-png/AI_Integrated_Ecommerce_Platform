@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "apps.reviews",
     "apps.ai.apps.AIConfig",
     "apps.dashboard.apps.DashboardConfig",
+    "apps.engagement.apps.EngagementConfig",
 ]
 
 
