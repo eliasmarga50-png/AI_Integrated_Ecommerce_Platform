@@ -31,6 +31,30 @@ from apps.ai.phase10_api_views import (
     SellerInsightsAPIView,
     SellerListingAssistAPIView,
 )
+from apps.engagement.community_views import (
+    ProductQuestionAnswerAPIView,
+    ProductQuestionListCreateAPIView,
+    ReviewHelpfulVoteAPIView,
+    SellerReviewResponseAPIView,
+    ShopFollowAPIView,
+    WishlistAPIView,
+)
+from apps.engagement.promotions_views import (
+    CouponListCreateAPIView,
+    CouponRedeemAPIView,
+    FlashSaleClaimAPIView,
+    LoyaltySummaryAndRedeemAPIView,
+    PromotionsListCreateAPIView,
+    ReferralAPIView,
+)
+from apps.engagement.support_views import (
+    NotificationListAndReadAPIView,
+    NotificationPreferencesAPIView,
+    ProductAlertWatchAPIView,
+    SupportTicketListCreateAPIView,
+    SupportTicketMessageAPIView,
+    UserLocalizationAndConsentAPIView,
+)
 from apps.cart.api_views import (
     CartAddAPIView,
     CartClearAPIView,
@@ -268,6 +292,24 @@ urlpatterns = [
     path("api/v1/ai/admin/analytics/export/", AdminAnalyticsExportCSVAPIView.as_view(), name="api-ai-admin-analytics-export"),
     path("api/v1/ai/admin/moderation/", AdminModerationQueueAPIView.as_view(), name="api-ai-admin-moderation"),
     path("api/v1/ai/admin/moderation/<int:product_id>/decision/", AdminModerationDecisionAPIView.as_view(), name="api-ai-admin-moderation-decision"),
+    path("api/v1/wishlist/", WishlistAPIView.as_view(), name="api-wishlist"),
+    path("api/v1/shops/<slug:slug>/follow/", ShopFollowAPIView.as_view(), name="api-shop-follow"),
+    path("api/v1/products/<slug:slug>/questions/", ProductQuestionListCreateAPIView.as_view(), name="api-product-questions"),
+    path("api/v1/questions/<int:question_id>/answer/", ProductQuestionAnswerAPIView.as_view(), name="api-question-answer"),
+    path("api/v1/reviews/<int:review_id>/helpful/", ReviewHelpfulVoteAPIView.as_view(), name="api-review-helpful"),
+    path("api/v1/reviews/<int:review_id>/seller-response/", SellerReviewResponseAPIView.as_view(), name="api-review-seller-response"),
+    path("api/v1/coupons/", CouponListCreateAPIView.as_view(), name="api-coupons"),
+    path("api/v1/coupons/redeem/", CouponRedeemAPIView.as_view(), name="api-coupons-redeem"),
+    path("api/v1/promotions/", PromotionsListCreateAPIView.as_view(), name="api-promotions"),
+    path("api/v1/promotions/flash/<int:flash_item_id>/claim/", FlashSaleClaimAPIView.as_view(), name="api-flash-claim"),
+    path("api/v1/loyalty/", LoyaltySummaryAndRedeemAPIView.as_view(), name="api-loyalty"),
+    path("api/v1/referrals/", ReferralAPIView.as_view(), name="api-referrals"),
+    path("api/v1/notifications/", NotificationListAndReadAPIView.as_view(), name="api-notifications"),
+    path("api/v1/notifications/preferences/", NotificationPreferencesAPIView.as_view(), name="api-notifications-preferences"),
+    path("api/v1/alerts/watch/", ProductAlertWatchAPIView.as_view(), name="api-alerts-watch"),
+    path("api/v1/preferences/", UserLocalizationAndConsentAPIView.as_view(), name="api-user-preferences"),
+    path("api/v1/support/tickets/", SupportTicketListCreateAPIView.as_view(), name="api-support-tickets"),
+    path("api/v1/support/tickets/<int:ticket_id>/messages/", SupportTicketMessageAPIView.as_view(), name="api-support-ticket-messages"),
 
     # HOME
     path(
