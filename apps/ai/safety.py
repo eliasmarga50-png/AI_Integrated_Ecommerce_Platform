@@ -38,4 +38,5 @@ def sanitize_ai_input(text: str, *, max_length: int = MAX_USER_MESSAGE_LENGTH) -
 def redact_sensitive_fields(text: str) -> str:
     """Ensure emails, phone numbers, or token-like strings are not echoed back."""
     redacted = re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "[redacted-email]", text)
+    redacted = re.sub(r"\b(?:\+?\d[\d\s\-]{7,14}\d)\b", "[redacted-phone]", redacted)
     return redacted

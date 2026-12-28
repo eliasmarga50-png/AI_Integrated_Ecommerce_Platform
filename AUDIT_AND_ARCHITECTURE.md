@@ -237,3 +237,21 @@ Review & merge `cart_checkout_orders` → `main` (or proceed on branch) for **Ph
   - Backend: `python manage.py test apps.ai --verbosity=1` → **75/75 tests passed**.
   - Frontend: `npm test` → **7 test files / 27 tests passed**; `npm run lint` → **0 errors**; `npm run typecheck` → **0 errors**; `npm run build` → **31/31 routes built**.
 - **Next:** Review & merge `shopping_assistant_and_search` → `main` for **Phase 10 — AI Seller Copilot and Admin Analytics**.
+
+---
+
+## Phase 10 — AI Seller Copilot and Admin Analytics (Completed)
+
+- **Branch:** `ai_seller`
+- **Backend (`apps/ai/`):**
+  - Created `apps/ai/seller_copilot.py` with seller-isolated storefront ownership checks (`get_seller_shop`), AI listing draft generation (title, description, keywords, real category suggestion, quality score) requiring explicit seller approval (`requiresApproval: True`), sales/product performance, low-stock & replenishment insights, evidence-based category pricing comparisons, review sentiment & complaint summaries, promotional suggestions, and 24h AI usage quota tracking.
+  - Created `apps/ai/admin_analytics.py` with privacy-conscious event recording (`record_marketplace_event` stripping/redacting PII), time (`days`) & category (`categorySlug`) filtered KPIs (GMV, orders, conversion proxy), seller & category performance rankings, suspicious activity indicators, AI-assisted product moderation queue requiring explicit human approval (`apply_human_moderation_decision`), AI usage/cost monitoring, executive summary, and CSV export (`export_admin_analytics_csv`).
+  - Enhanced `apps/ai/safety.py` (`redact_sensitive_fields`) to also redact phone numbers.
+  - Exposed DRF REST endpoints in `apps/ai/phase10_api_views.py` and `config/urls.py`: `/api/v1/ai/seller/listing-assist/`, `/api/v1/ai/seller/insights/`, `/api/v1/ai/admin/analytics/`, `/api/v1/ai/admin/analytics/export/`, `/api/v1/ai/admin/moderation/`, `/api/v1/ai/admin/moderation/<product_id>/decision/`.
+- **Frontend (`frontend/`):**
+  - Added Phase 10 TypeScript interfaces and API client (`frontend/src/types/index.ts`, `frontend/src/lib/api/config.ts`, `frontend/src/lib/api/ai-phase10.ts`).
+  - Built `SellerAiCopilot` (`frontend/src/components/dashboard/seller/ai-seller-copilot.tsx`) wired into `/dashboard/seller`, and `AdminAiAnalyticsPanel` (`frontend/src/components/dashboard/admin/ai-admin-analytics.tsx`) wired into `/dashboard/admin`.
+- **Verification:**
+  - Backend: `python manage.py test apps.ai --verbosity=1` → **81/81 tests passed**.
+  - Frontend: `npm test` → **8 test files / 29 tests passed**; `npm run lint` → **0 errors**; `npm run typecheck` → **0 errors**; `npm run build` → **31/31 routes built**.
+- **Next:** Review & merge `ai_seller` → `main` for **Phase 11 — Advanced Marketplace Features and Localization**.

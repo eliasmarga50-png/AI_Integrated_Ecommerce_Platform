@@ -14,6 +14,7 @@ import { SellerProductManager } from "@/components/dashboard/seller/seller-produ
 import { SellerAnalyticsAndOrders } from "@/components/dashboard/seller/seller-analytics-and-orders";
 import { SellerPayoutLedgerView } from "@/components/dashboard/seller/payout-ledger";
 import { SellerDeliveryManager } from "@/components/dashboard/seller/delivery-manager";
+import { SellerAiCopilot } from "@/components/dashboard/seller/ai-seller-copilot";
 import { ErrorState } from "@/components/feedback/error-state";
 import { Skeleton } from "@/components/feedback/skeleton";
 
@@ -71,6 +72,7 @@ export default function SellerDashboardPage() {
           <SellerOnboardingCard onCreated={reload} />
         ) : (
           <div className="space-y-6">
+            <SellerAiCopilot />
             <SellerAnalyticsAndOrders data={data} />
             <SellerDeliveryManager
               orderNumbers={data.orders.map((o) => o.orderNumber)}

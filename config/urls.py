@@ -23,6 +23,14 @@ from apps.ai.api_views import (
     AISearchAPIView,
     AIVisualSearchAPIView,
 )
+from apps.ai.phase10_api_views import (
+    AdminAnalyticsAPIView,
+    AdminAnalyticsExportCSVAPIView,
+    AdminModerationDecisionAPIView,
+    AdminModerationQueueAPIView,
+    SellerInsightsAPIView,
+    SellerListingAssistAPIView,
+)
 from apps.cart.api_views import (
     CartAddAPIView,
     CartClearAPIView,
@@ -254,6 +262,12 @@ urlpatterns = [
     path("api/v1/ai/recommendations/", AIRecommendationsAPIView.as_view(), name="api-ai-recommendations"),
     path("api/v1/ai/visual-search/", AIVisualSearchAPIView.as_view(), name="api-ai-visual-search"),
     path("api/v1/ai/summary/<slug:slug>/", AIProductSummaryAPIView.as_view(), name="api-ai-summary"),
+    path("api/v1/ai/seller/listing-assist/", SellerListingAssistAPIView.as_view(), name="api-ai-seller-listing-assist"),
+    path("api/v1/ai/seller/insights/", SellerInsightsAPIView.as_view(), name="api-ai-seller-insights"),
+    path("api/v1/ai/admin/analytics/", AdminAnalyticsAPIView.as_view(), name="api-ai-admin-analytics"),
+    path("api/v1/ai/admin/analytics/export/", AdminAnalyticsExportCSVAPIView.as_view(), name="api-ai-admin-analytics-export"),
+    path("api/v1/ai/admin/moderation/", AdminModerationQueueAPIView.as_view(), name="api-ai-admin-moderation"),
+    path("api/v1/ai/admin/moderation/<int:product_id>/decision/", AdminModerationDecisionAPIView.as_view(), name="api-ai-admin-moderation-decision"),
 
     # HOME
     path(
