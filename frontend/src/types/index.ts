@@ -333,3 +333,141 @@ export interface AiProductSummary {
   averageRating: number | null;
   grounded: boolean;
 }
+
+export interface SellerListingAssistResponse {
+  requiresApproval: boolean;
+  approved: boolean;
+  suggestedTitle: string;
+  suggestedDescription: string;
+  suggestedKeywords: string[];
+  suggestedCategory: {
+    id: number;
+    name: string;
+    slug: string;
+    confidence: string;
+  } | null;
+  qualityFeedback: {
+    score: number;
+    grade: string;
+    feedback: string[];
+  };
+}
+
+export interface SellerInsightsResponse {
+  shop: {
+    id: number;
+    name: string;
+    slug: string;
+  };
+  salesSummary: {
+    revenue30d: number;
+    unitsSold30d: number;
+    orders30d: number;
+    totalProducts: number;
+  };
+  topProducts: Array<{
+    productId: number;
+    name: string;
+    unitsSold: number;
+    revenue: number;
+  }>;
+  lowStockAlerts: Array<{
+    productId: number;
+    name: string;
+    slug: string;
+    stock: number;
+    weeklyVelocity: number;
+    recommendedRestockUnits: number;
+  }>;
+  pricingInsights: Array<{
+    productId: number;
+    name: string;
+    currentPrice: number;
+    categoryAveragePrice: number;
+    variancePercent: number;
+    guidance: string;
+  }>;
+  reviewSentiment: {
+    totalReviews: number;
+    counts: Record<string, number>;
+    complaintSummaries: string[];
+  };
+  promotionalSuggestions: string[];
+  aiUsage: {
+    usedLast24h: number;
+    dailyLimit: number;
+    remaining: number;
+    recentLogs: Array<{
+      id: number;
+      feature: string;
+      provider: string;
+      tokensUsed: number;
+      createdAt: string;
+    }>;
+  };
+}
+
+export interface AdminAnalyticsResponse {
+  filters: {
+    days: number | null;
+    categorySlug: string;
+  };
+  kpis: {
+    gmv: number;
+    totalOrders: number;
+    activeOrders: number;
+    cancelledOrders: number;
+    searchCount: number;
+    conversionRatePercent: number;
+  };
+  sellerPerformance: Array<{
+    shopId: number;
+    shopName: string;
+    shopSlug: string;
+    gmv: number;
+    unitsSold: number;
+    orderCount: number;
+  }>;
+  categoryPerformance: Array<{
+    categoryId: number;
+    categoryName: string;
+    categorySlug: string;
+    gmv: number;
+    unitsSold: number;
+  }>;
+  supportIssueSummaries: Array<{
+    reviewId: number;
+    productName: string;
+    rating: number;
+    summary: string;
+  }>;
+  suspiciousActivityIndicators: Array<{
+    type: string;
+    severity: string;
+    detail: string;
+  }>;
+  aiUsageMonitoring: {
+    totalRequests: number;
+    totalTokens: number;
+    estimatedCostUsd: number;
+    averageLatencyMs: number;
+    byFeature: Array<{
+      feature: string;
+      requests: number;
+      tokens: number;
+    }>;
+  };
+  executiveSummary: string;
+}
+
+export interface AdminModerationItem {
+  productId: number;
+  name: string;
+  slug: string;
+  shopName: string;
+  categoryName: string;
+  price: number;
+  isAvailable: boolean;
+  aiFlags: string[];
+  requiresHumanApproval: boolean;
+}

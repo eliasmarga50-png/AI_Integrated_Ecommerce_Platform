@@ -35,6 +35,11 @@ export const API_ENDPOINTS = {
     recommendations: "/ai/recommendations/",
     visualSearch: "/ai/visual-search/",
     summary: "/ai/summary/",
+    sellerListingAssist: "/ai/seller/listing-assist/",
+    sellerInsights: "/ai/seller/insights/",
+    adminAnalytics: "/ai/admin/analytics/",
+    adminAnalyticsExport: "/ai/admin/analytics/export/",
+    adminModeration: "/ai/admin/moderation/",
   },
 } as const;
 
