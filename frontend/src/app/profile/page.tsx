@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NotificationBanner } from "@/components/feedback/notification-banner";
+import { LoyaltyReferralPanel } from "@/components/engagement/loyalty-referral-panel";
 
 export default function ProfilePage() {
   const { user, refreshSession } = useAuth();
@@ -38,7 +39,7 @@ export default function ProfilePage() {
 
   return (
     <ProtectedRoute>
-      <main className="marketplace-container max-w-2xl py-8">
+      <main className="marketplace-container max-w-2xl py-8 space-y-6">
         <Card>
           <CardHeader>
             <CardTitle>My Profile</CardTitle>
@@ -79,6 +80,7 @@ export default function ProfilePage() {
             </form>
           </CardContent>
         </Card>
+        <LoyaltyReferralPanel />
       </main>
     </ProtectedRoute>
   );

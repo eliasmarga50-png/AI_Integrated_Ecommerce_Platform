@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { buildPageMetadata } from "@/lib/seo/metadata";
+import { SupportTicketsPanel } from "@/components/engagement/support-tickets-panel";
 
 export const metadata = buildPageMetadata({
   title: "Help & Support",
@@ -35,6 +36,7 @@ export default function SupportPage() {
           </Link>
         </div>
       </div>
+      <SupportTicketsPanel />
     </main>
   );
 }
