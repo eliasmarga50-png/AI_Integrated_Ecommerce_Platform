@@ -24,10 +24,17 @@ ACTIVE_COUPONS = {
 
 
 def compute_coupon_discount(subtotal: Decimal, coupon_code: str) -> tuple[Decimal, str | None]:
-    """Validate coupon code server-side and return (discount_amount, normalized_code)."""
+    """Validate coupon code server-side (DB coupons first, then fallback codes)."""
     code = coupon_code.strip().upper()
     if not code:
         return Decimal("0.00"), None
+
+    from apps.engagement.promotions_service import calculate_coupon_discount
+
+    db_discount, db_coupon = calculate_coupon_discount(subtotal=subtotal, coupon_code=code)
+    if db_coupon is not None and db_discount > Decimal("0.00"):
+        return db_discount, db_coupon.code
+
     rate = ACTIVE_COUPONS.get(code)
     if not rate:
         return Decimal("0.00"), None
