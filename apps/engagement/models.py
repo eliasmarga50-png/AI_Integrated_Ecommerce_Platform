@@ -95,3 +95,131 @@ class UserPreference(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user} ({self.language}, {self.currency})"
+
+
+class Coupon(models.Model):
+    """Server-validated discount coupon supporting percentage or fixed ETB discounts."""
+
+    class DiscountType(models.TextChoices):
+        PERCENT = "percent", "Percentage"
+        FIXED = "fixed", "Fixed ETB"
+
+    code = models.CharField(max_length=40, unique=True)
+    discount_type = models.CharField(
+        max_length=16,
+        choices=DiscountType.choices,
+        default=DiscountType.PERCENT,
+    )
+    discount_value = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+    min_order_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal("0.00"),
+    )
+    max_uses = models.PositiveIntegerField(default=0)  # 0 means unlimited
+    times_used = models.PositiveIntegerField(default=0)
+    shop = models.ForeignKey(
+        "shops.Shop",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="coupons",
+    )
+    starts_at = models.DateTimeField(default=timezone.now)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def is_valid_now(self) -> bool:
+        now = timezone.now()
+        if not self.is_active:
+            return False
+        if self.starts_at and now < self.starts_at:
+            return False
+        if self.expires_at and now > self.expires_at:
+            return False
+        if self.max_uses > 0 and self.times_used >= self.max_uses:
+            return False
+        return True
+
+    def __str__(self) -> str:
+        return self.code
+
+
+class CouponRedemption(models.Model):
+    """Audit record of a user redeeming a coupon."""
+
+    coupon = models.ForeignKey(
+        Coupon,
+        on_delete=models.CASCADE,
+        related_name="redemptions",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="coupon_redemptions",
+    )
+    order_number = models.CharField(max_length=64, blank=True, default="")
+    discount_applied = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0.00"))
+    redeemed_at = models.DateTimeField(auto_now_add=True)
+
+
+class Promotion(models.Model):
+    """Scheduled seller or marketplace promotional campaign."""
+
+    title = models.CharField(max_length=160)
+    description = models.TextField(blank=True)
+    shop = models.ForeignKey(
+        "shops.Shop",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="promotions",
+    )
+    discount_percent = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("1.00"))],
+    )
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def is_live(self) -> bool:
+        now = timezone.now()
+        return self.is_active and self.starts_at <= now <= self.ends_at
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class FlashSaleItem(models.Model):
+    """Time-boxed promotional inventory allocation for a product."""
+
+    promotion = models.ForeignKey(
+        Promotion,
+        on_delete=models.CASCADE,
+        related_name="flash_items",
+    )
+    product = models.ForeignKey(
+        "products.Product",
+        on_delete=models.CASCADE,
+        related_name="flash_sales",
+    )
+    sale_price = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+    allocated_stock = models.PositiveIntegerField(default=1)
+    sold_count = models.PositiveIntegerField(default=0)
+
+    @property
+    def remaining_stock(self) -> int:
+        return max(0, self.allocated_stock - self.sold_count)
