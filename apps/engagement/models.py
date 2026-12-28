@@ -290,3 +290,100 @@ class ReferralRedemption(models.Model):
     )
     bonus_awarded_points = models.PositiveIntegerField(default=100)
     redeemed_at = models.DateTimeField(auto_now_add=True)
+
+
+class Notification(models.Model):
+    """In-app notification record with optional email/SMS dispatch audit metadata."""
+
+    class Channel(models.TextChoices):
+        IN_APP = "in_app", "In-App"
+        EMAIL = "email", "Email"
+        SMS = "sms", "SMS"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="notifications",
+    )
+    title = models.CharField(max_length=160)
+    message = models.TextField()
+    category = models.CharField(max_length=40, default="general")
+    channel = models.CharField(
+        max_length=16,
+        choices=Channel.choices,
+        default=Channel.IN_APP,
+    )
+    link_url = models.CharField(max_length=255, blank=True, default="")
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class NotificationPreference(models.Model):
+    """Per-user channel and alert preferences."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="notification_preference",
+    )
+    in_app_enabled = models.BooleanField(default=True)
+    email_enabled = models.BooleanField(default=True)
+    sms_enabled = models.BooleanField(default=False)
+    back_in_stock_alerts = models.BooleanField(default=True)
+    price_drop_alerts = models.BooleanField(default=True)
+    order_updates = models.BooleanField(default=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class PriceDropWatch(models.Model):
+    """Customer subscription for price-drop alerts on a product."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="price_drop_watches",
+    )
+    product = models.ForeignKey(
+        "products.Product",
+        on_delete=models.CASCADE,
+        related_name="price_drop_watches",
+    )
+    target_price = models.DecimalField(max_digits=12, decimal_places=2)
+    notified = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "product"],
+                name="unique_price_drop_watch",
+            )
+        ]
+
+
+class BackInStockWatch(models.Model):
+    """Customer subscription for back-in-stock alerts on an out-of-stock product."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="back_in_stock_watches",
+    )
+    product = models.ForeignKey(
+        "products.Product",
+        on_delete=models.CASCADE,
+        related_name="back_in_stock_watches",
+    )
+    notified = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "product"],
+                name="unique_back_in_stock_watch",
+            )
+        ]
