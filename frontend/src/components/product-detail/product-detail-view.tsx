@@ -22,6 +22,7 @@ import { RelatedProductsSection } from "@/components/product-detail/related-prod
 import { ProductShareButton } from "@/components/product-detail/product-share-button";
 import { ProductAiSummary } from "@/components/ai/product-ai-summary";
 import { RecommendationsStrip } from "@/components/ai/recommendations-strip";
+import { ProductQaSection } from "@/components/engagement/product-qa-section";
 import { ErrorState } from "@/components/feedback/error-state";
 import { Skeleton } from "@/components/feedback/skeleton";
 
@@ -149,6 +150,8 @@ export function ProductDetailView({ slug, initialProduct = null }: ProductDetail
         averageRating={product.averageRating}
         reviewCount={product.reviewCount}
       />
+
+      <ProductQaSection slug={product.slug} />
 
       <RecommendationsStrip
         productSlug={product.slug}
