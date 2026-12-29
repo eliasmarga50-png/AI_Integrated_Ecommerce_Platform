@@ -24,17 +24,25 @@ def backup_sqlite(source: Path = DEFAULT_SQLITE_PATH, dest_dir: Path = BACKUP_DI
     dest_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     dest = dest_dir / f"db_backup_{stamp}.sqlite3"
-    with sqlite3.connect(source) as src_conn, sqlite3.connect(dest) as dst_conn:
+    src_conn = sqlite3.connect(source)
+    dst_conn = sqlite3.connect(dest)
+    try:
         src_conn.backup(dst_conn)
+    finally:
+        dst_conn.close()
+        src_conn.close()
     return dest
 
 
 def restore_sqlite(backup_file: Path, target: Path) -> None:
     """Restore a SQLite backup after verifying integrity_check."""
-    with sqlite3.connect(backup_file) as conn:
+    conn = sqlite3.connect(backup_file)
+    try:
         row = conn.execute("PRAGMA integrity_check;").fetchone()
         if not row or row[0] != "ok":
             raise RuntimeError(f"Backup integrity check failed: {row}")
+    finally:
+        conn.close()
     shutil.copy2(backup_file, target)
 
 
