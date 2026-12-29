@@ -15,6 +15,7 @@ from apps.accounts.api_views import (
     PasswordRecoveryAPIView,
     RegisterAPIView,
 )
+from apps.accounts.health_views import HealthCheckAPIView
 from apps.ai.api_views import (
     AIChatAPIView,
     AIChatHistoryAPIView,
@@ -209,6 +210,7 @@ urlpatterns = [
     ),
 
     # API v1
+    path("api/v1/health/", HealthCheckAPIView.as_view(), name="api-health"),
     path("api/v1/auth/register/", RegisterAPIView.as_view(), name="api-auth-register"),
     path("api/v1/auth/login/", LoginAPIView.as_view(), name="api-auth-login"),
     path("api/v1/auth/logout/", LogoutAPIView.as_view(), name="api-auth-logout"),

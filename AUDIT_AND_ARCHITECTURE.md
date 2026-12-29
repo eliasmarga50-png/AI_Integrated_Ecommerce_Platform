@@ -273,3 +273,19 @@ Review & merge `cart_checkout_orders` → `main` (or proceed on branch) for **Ph
 - **Verification:**
   - Backend: `python manage.py test apps.engagement --verbosity=1` → **7/7 tests passed**.
   - Frontend: `npm test` → **9 test files / 33 tests passed**; `npm run lint` → **0 errors**; `npm run typecheck` → **0 errors**; `npm run build` → **31/31 routes built**.
+
+---
+
+## Phase 12 — Testing, Security, Performance, and Deployment (Completed)
+
+- **Branch:** `testing_ci_cd`
+- **Security & Hardening (`config/settings.py`, `.env.example`):**
+  - Production HTTPS enforcement (`SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS`, `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE` when `DEBUG=False`), `X_FRAME_OPTIONS="DENY"`, `SECURE_CONTENT_TYPE_NOSNIFF=True`, `CSRF_TRUSTED_ORIGINS`, DRF `AnonRateThrottle` / `UserRateThrottle`, and structured logging.
+- **Performance & Caching:**
+  - Configured Redis caching (`CACHES` with `REDIS_URL` and `LocMemCache` fallback), Celery worker bootstrap (`config/celery.py`), and catalog cache utilities (`apps/products/cache_utils.py`).
+  - Verified `/api/v1/products/` executes in 3 bounded SQL queries with pagination.
+- **Deployment, CI/CD & Backup/Restore:**
+  - Added `Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml`, `.dockerignore`s, `/api/v1/health/`, `scripts/backup_and_restore.py`, `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, and `DEPLOYMENT.md`.
+- **Known Limitations:**
+  - Live Redis/Celery containers and Docker image builds are configured for CI/CD and staging environments (`docker-compose.yml`, `.github/workflows/`) rather than running live on this local Windows dev host.
+  - External payment webhooks (Chapa/Telebirr) and Gemini API require production credentials in `.env` before live traffic.
